@@ -70,9 +70,9 @@ async def main():
         await w.click()
       gut(await h.locator('.frage h2:has-text("richtig")').count() == 1, f'Karte: {name} bis zum Schluss'); await h.click('text=Zur Übersicht')
     await h.click('[aria-label^="Acht Regionen"]'); await spiel('Regionen')
-    await h.click('.frage button:has-text("Städte")'); gut(await h.locator('.schritte li').count() == 3, 'Karte: nur Städte gewählt')
+    await h.click('.frage button:has-text("Städte")'); gut(await h.locator('.lernschritte li').count() == 3, 'Karte: nur Städte gewählt')
     for x in ['Acht grosse', 'Rund um Kyoto', 'Acht weitere']: await h.click(f'[aria-label^="{x}"]'); await spiel(x)
-    await h.click('.frage button:has-text("Mix")'); gut(await h.locator('.schritte li').count() == 4, 'Karte: Mix'); await h.click('text=Frag mich ab'); await spiel('Mix')
+    await h.click('.frage button:has-text("Mix")'); gut(await h.locator('.lernschritte li').count() == 4, 'Karte: Mix'); await h.click('text=Frag mich ab'); await spiel('Mix')
     # später: ohne Punkte
     await h.wait_for_timeout(600); await h.evaluate("""async () => { const d = new Date(Date.now() + 5 * 864e5), R = Date; window.__d = d; }""")
     await h.clock.install(time=time.time() + 3 * 86400); await h.reload(); await h.wait_for_selector('.karte g'); await h.click('.frage button:has-text("Städte")'); await h.click('.frage button:has-text("auffrischen")'); await spiel('Auffrischen')
