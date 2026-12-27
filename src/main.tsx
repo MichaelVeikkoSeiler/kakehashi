@@ -1,12 +1,14 @@
 import { createRoot } from 'react-dom/client';
 import App from './App';
 import { inVorschau } from './kern/plattform';
+import { starteAbgleich } from './kern/server';
+import { ladeTonliste } from './kern/plattform';
 import { start } from './kern/speicher';
 import { grundStriche } from './kern/striche';
 import './schriften.css';
 import './app.css';
 
-start().finally(() => createRoot(document.getElementById('app')!).render(<App />));
+Promise.all([start(), Promise.race([ladeTonliste(), new Promise(r => setTimeout(r, 1200))])]).finally(() => { createRoot(document.getElementById('app')!).render(<App />); starteAbgleich(); });
 grundStriche().catch(() => {});
 /* Offline-Betrieb. Eine neue Version übernimmt erst, wenn du «Neu laden» antippst. */
 if (import.meta.env.PROD && 'serviceWorker' in navigator && !inVorschau) {

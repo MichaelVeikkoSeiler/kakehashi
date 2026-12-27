@@ -51,19 +51,29 @@ export const stelle = (e: Partial<Einstellungen>) => aendere(s => ({ ...s, ein: 
 export function setzeWort(l: string, k: string, de: string): boolean { const id = 'w:' + l + (k ? '/' + k : ''); if (ART[id]) return false; aendere(s => ({ ...s, eigene: { ...s.eigene, [id]: { l, k, de, t: Date.now() } } })); setzeEigene(stand.eigene); melde(); return true; }
 export function loescheWort(id: string) { aendere(s => ({ ...s, eigene: { ...s.eigene, [id]: { ...s.eigene[id], weg: true, t: Date.now() } } })); setzeEigene(stand.eigene); melde(); }
 
-export async function sichereWerk(w: Werk) { if (!db) throw new Error('Kein Speicher'); const t = db.transaction('werke', 'readwrite'); t.objectStore('werke').put(w); await fertig(t); werke = [w, ...werke.filter(x => x.id !== w.id)].sort((a, b) => b.datum - a.datum); melde(); }
-export async function loescheWerk(id: string) { if (!db) return; const t = db.transaction('werke', 'readwrite'); t.objectStore('werke').delete(id); await fertig(t); werke = werke.filter(x => x.id !== id); melde(); }
+export async function sichereWerk(w: Werk) { w = { ...w, t: w.t ?? Date.now() }; if (!db) throw new Error('Kein Speicher'); const t = db.transaction('werke', 'readwrite'); t.objectStore('werke').put(w); await fertig(t); werke = [w, ...werke.filter(x => x.id !== w.id)].sort((a, b) => b.datum - a.datum); melde(); }
+export async function loescheWerk(id: string) { if (!db) return; const t = db.transaction('werke', 'readwrite'); t.objectStore('werke').delete(id); await fertig(t); werke = werke.filter(x => x.id !== id); aendere(s => ({ ...s, wegWerke: { ...s.wegWerke, [id]: Date.now() } })); }
 
 /* ---------- Sicherung: eine Datei mit Lernstand und Werken ---------- */
-const zuText = (b: Blob) => new Promise<string>((ja, nein) => { const r = new FileReader(); r.onload = () => ja(String(r.result)); r.onerror = () => nein(r.error); r.readAsDataURL(b); });
-const zuBlob = (s: string) => { const [k, d] = s.split(','), b = atob(d), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return new Blob([a], { type: /data:([^;]+)/.exec(k)?.[1] ?? 'image/png' }); };
+export const zuText = (b: Blob) => new Promise<string>((ja, nein) => { const r = new FileReader(); r.onload = () => ja(String(r.result)); r.onerror = () => nein(r.error); r.readAsDataURL(b); });
+export const zuBlob = (s: string) => { const [k, d] = s.split(','), b = atob(d), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return new Blob([a], { type: /data:([^;]+)/.exec(k)?.[1] ?? 'image/png' }); };
+/** Werk als JSON-taugliches Objekt und zurück. Nur geprüfte Felder und Bildarten kommen herein. */
+export const packe = async (w: Werk) => ({ ...w, bild: await zuText(w.bild), ...(w.original ? { original: await zuText(w.original) } : {}) });
+const BILD = /^data:image\/(png|jpeg|webp);base64,/;
+export function entpacke(w: any): Werk | null {
+  if (typeof w?.id !== 'string' || w.id.length > 80 || typeof w.bild !== 'string' || !BILD.test(w.bild) || !Array.isArray(w.striche)) return null; const s = (x: unknown) => typeof x === 'string' ? x : '';
+  return { id: w.id, datum: Number(w.datum) || Date.now(), zeichen: s(w.zeichen), notiz: s(w.notiz), format: ['quadrat', 'vier', 'hanshi'].includes(w.format) ? w.format : 'quadrat', striche: w.striche, bild: zuBlob(w.bild), quelle: w.quelle === 'papier' ? 'papier' : 'digital', sammlung: s(w.sammlung), material: s(w.material), favorit: !!w.favorit, t: Number(w.t) || Number(w.datum) || 1, ...(typeof w.original === 'string' && BILD.test(w.original) ? { original: zuBlob(w.original) } : {}) };
+}
+export const holeWerke = () => werke;
+export const lerne = (id: string) => aendere(s => ({ ...s, kurse: { ...s.kurse, [id]: Date.now() } }));
+/** Übernimmt einen fremden Stand. Einstellungen, die zum Gerät gehören, bleiben. */
+export async function uebernimm(neu: Stand) { const { nurStift, links, thema } = stand.ein; aendere(s => { const v = vereine(s, neu); return { ...v, ein: { ...v.ein, nurStift, links, thema } }; }); setzeEigene(stand.eigene); await schreibe(); for (const id of Object.keys(stand.wegWerke)) if (werke.some(w => w.id === id)) { const t = db!.transaction('werke', 'readwrite'); t.objectStore('werke').delete(id); await fertig(t); werke = werke.filter(w => w.id !== id); } melde(); }
 export async function sicherung(): Promise<Blob> {
-  return new Blob([JSON.stringify({ app: 'kakehashi', datum: new Date().toISOString(), stand, werke: await Promise.all(werke.map(async w => ({ ...w, bild: await zuText(w.bild) }))) })], { type: 'application/json' });
+  return new Blob([JSON.stringify({ app: 'kakehashi', datum: new Date().toISOString(), stand, werke: await Promise.all(werke.map(packe)) })], { type: 'application/json' });
 }
 export async function spieleEin(text: string): Promise<{ karten: number; werke: number }> {
   const x = JSON.parse(text), neu = lies(x?.app === 'kakehashi' ? x.stand : x); if (!neu) throw new Error('Format');
   const da = new Set(werke.map(w => w.id)); let n = 0;
-  for (const w of Array.isArray(x.werke) ? x.werke : []) { if (typeof w?.id !== 'string' || da.has(w.id) || typeof w.bild !== 'string' || !w.bild.startsWith('data:image/png') || !Array.isArray(w.striche)) continue;
-    await sichereWerk({ id: w.id, datum: Number(w.datum) || Date.now(), zeichen: String(w.zeichen ?? ''), notiz: String(w.notiz ?? ''), format: ['quadrat', 'vier', 'hanshi'].includes(w.format) ? w.format : 'quadrat', striche: w.striche, bild: zuBlob(w.bild) }); n++; }
+  for (const r of Array.isArray(x.werke) ? x.werke : []) { const w = entpacke(r); if (!w || da.has(w.id)) continue; await sichereWerk(w); n++; }
   aendere(s => vereine(s, neu)); setzeEigene(stand.eigene); await schreibe(); melde(); return { karten: Object.keys(neu.karten).length, werke: n };
 }

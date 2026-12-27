@@ -1,6 +1,6 @@
 import type { Punkt } from '../kern/typen';
 
-export interface Eingabe { beginn(p: Punkt, radierer: boolean): void; weiter(p: Punkt): void; ende(): void; abbruch(): void; stiftErkannt(): void }
+export interface Eingabe { beginn(p: Punkt, radierer: boolean): void; weiter(p: Punkt): void; ende(): void; abbruch(): void; stiftErkannt(): void; fingerIgnoriert?(): void }
 export interface Regeln { nurStift: boolean; neigung: boolean }
 
 /**
@@ -10,7 +10,7 @@ export interface Regeln { nurStift: boolean; neigung: boolean }
  * - Handballen: Solange ein Stift schreibt, zählt nur er. Nach dem ersten Stiftkontakt wird Touch ignoriert (nurStift).
  */
 export function verbinde(el: HTMLElement, regeln: () => Regeln, e: Eingabe): () => void {
-  let id: number | null = null, art = '', t0 = 0, konstant = true, letzter = 0, lx = 0, ly = 0, lt = 0, v = 0;
+  let stiftZeit = 0, id: number | null = null, art = '', t0 = 0, konstant = true, letzter = 0, lx = 0, ly = 0, lt = 0, v = 0;
   const lies = (q: PointerEvent, rand: DOMRect): Punkt => {
     const x = (q.clientX - rand.left) / rand.width, y = (q.clientY - rand.top) / rand.width, t = q.timeStamp - t0, dt = Math.max(1, t - lt);
     v += (Math.hypot(x - lx, y - ly) / dt * 1000 - v) * .3; lx = x; ly = y; lt = t;
@@ -22,7 +22,7 @@ export function verbinde(el: HTMLElement, regeln: () => Regeln, e: Eingabe): () 
   const down = (q: PointerEvent) => {
     if (q.pointerType === 'mouse' && q.button !== 0) return; q.preventDefault();
     if (id !== null) { if (q.pointerType === 'pen' && art !== 'pen') { e.abbruch(); id = null; } else { if (art === 'touch' && q.pointerType === 'touch') { e.abbruch(); id = null; } return; } }
-    if (q.pointerType === 'pen') e.stiftErkannt(); else if (q.pointerType === 'touch' && (regeln().nurStift || Math.max(q.width, q.height) > 60)) return;
+    if (q.pointerType === 'pen') { stiftZeit = q.timeStamp; e.stiftErkannt(); } else if (q.pointerType === 'touch' && (regeln().nurStift || Math.max(q.width, q.height) > 60)) { if (regeln().nurStift && q.timeStamp - stiftZeit > 8000) e.fingerIgnoriert?.(); return; }
     id = q.pointerId; art = q.pointerType; t0 = q.timeStamp; konstant = true; v = 0; lt = 0; letzter = 0; try { el.setPointerCapture(id); } catch { /* ohne Capture weiter */ }
     const r = el.getBoundingClientRect(); lx = (q.clientX - r.left) / r.width; ly = (q.clientY - r.top) / r.width; e.beginn(lies(q, r), (q.buttons & 32) > 0);
   };

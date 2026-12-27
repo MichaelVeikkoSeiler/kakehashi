@@ -167,6 +167,59 @@ Unterwegs|でぐち|出口|Ausgang
 Unterwegs|トイレ||Toilette
 Unterwegs|みち|道|Weg, Strasse
 Unterwegs|ちず|地図|Karte, Plan
+Eisenbahn|てつどう|鉄道|Eisenbahn
+Eisenbahn|せんろ|線路|Gleis, Schienenweg
+Eisenbahn|しんごう|信号|Signal
+Eisenbahn|しゃしょう|車掌|Zugbegleiter, Zugbegleiterin
+Eisenbahn|じこくひょう|時刻表|Fahrplan
+Eisenbahn|かくえきていしゃ|各駅停車|Regionalzug, hält überall
+Eisenbahn|かいそく|快速|Schnellzug mit weniger Halten
+Eisenbahn|きゅうこう|急行|Expresszug
+Eisenbahn|とっきゅう|特急|Limited Express
+Eisenbahn|かもつれっしゃ|貨物列車|Güterzug
+Eisenbahn|しゃりょう|車両|Fahrzeug, Wagen
+Eisenbahn|じょうききかんしゃ|蒸気機関車|Dampflokomotive
+Eisenbahn|していせき|指定席|reservierter Platz
+Eisenbahn|じゆうせき|自由席|freier Platz
+Eisenbahn|ばんせん|番線|Gleis Nummer
+Eisenbahn|はっしゃ|発車|Abfahrt
+Eisenbahn|とうちゃく|到着|Ankunft
+Eisenbahn|おくれ|遅れ|Verspätung
+Eisenbahn|しゅうてん|終点|Endstation
+Eisenbahn|ふみきり|踏切|Bahnübergang
+Eisenbahn|てっきょう|鉄橋|Eisenbahnbrücke
+Eisenbahn|トンネル||Tunnel
+Eisenbahn|えきべん|駅弁|Lunchbox vom Bahnhof
+Eisenbahn|もけい|模型|Modell
+Zutaten|こむぎ|小麦|Weizen
+Zutaten|にゅう|乳|Milch (auf Packungen)
+Zutaten|だいず|大豆|Soja
+Zutaten|らっかせい|落花生|Erdnuss
+Zutaten|くるみ||Baumnuss
+Zutaten|えび||Garnele, Crevette
+Zutaten|かに||Krebs
+Zutaten|ごま||Sesam
+Zutaten|かい|貝|Muschel
+Zutaten|しょうゆ|醤油|Sojasauce
+Zutaten|みそ|味噌|Miso
+Zutaten|だし|出汁|Brühe, meist mit Fisch
+Zutaten|さとう|砂糖|Zucker
+Zutaten|しお|塩|Salz
+Reise|くうこう|空港|Flughafen
+Reise|パスポート||Pass
+Reise|にもつ|荷物|Gepäck
+Reise|へや|部屋|Zimmer
+Reise|かぎ|鍵|Schlüssel
+Reise|よやく|予約|Reservation
+Reise|みせ|店|Laden, Lokal
+Reise|おかね|お金|Geld
+Reise|カード||Karte (zum Zahlen)
+Reise|びょういん|病院|Spital
+Reise|くすり|薬|Medikament
+Reise|けいさつ|警察|Polizei
+Reise|きゅうきゅうしゃ|救急車|Ambulanz
+Reise|じしん|地震|Erdbeben
+Reise|つなみ|津波|Tsunami
 Kultur|まつり|祭り|Fest
 Kultur|きもの|着物|Kimono
 Kultur|ゆかた|浴衣|leichter Sommerkimono

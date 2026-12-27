@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { ETAPPEN } from '../inhalt/etappen';
 import { KALLI } from '../inhalt/vorlagen';
 import { ART, KANJIGRUPPEN, THEMEN, auswahl } from '../kern/karten';
 import { alsPDF, alsSVG, blattKalli, blattKarten, blattManuskript, blattTafel, blattWoerter, blattZeichen, ladePinsel, type Seite } from '../kern/druck';
@@ -11,8 +12,8 @@ export const VOREIN = { art: 'zeichen', inhalt: 'h:a', text: '', gitter: 'kreuz'
 export type Druck = typeof VOREIN;
 const RN: Record<string, string> = { a: 'Vokale', ka: 'K', sa: 'S', ta: 'T', na: 'N', ha: 'H', ma: 'M', ya: 'Y', ra: 'R', wa: 'W und N', ga: 'G', za: 'Z', da: 'D', ba: 'B', pa: 'P' };
 const kana = (a: string): [string, string][] => [[a + ':*', 'Alle Grundzeichen'], ...Object.entries(RN).map(([r, t]) => [`${a}:${r}`, 'Reihe ' + t] as [string, string])];
-const W = [...THEMEN, 'Eigene'].map(t => ['w:' + t, t] as [string, string]), ZG: Auswahl = [['Hiragana', kana('h')], ['Katakana', kana('k')], ['Kanji', KANJIGRUPPEN.map(g => ['j:' + g, g])]];
-const INHALT: Record<string, Auswahl> = { zeichen: [...ZG, ['Frei', [['text', 'Eigener Text']]]], woerter: [...W, ['text', 'Eigener Text']], karten: [['Wörter', W], ...ZG], tafel: [['h:*', 'Hiragana'], ['k:*', 'Katakana']], kalli: [['kalli', 'Alle Vorlagen'], ...KALLI.map(k => ['kalli:' + k, `${k} ${ART['j:' + k]?.de ?? ''}`] as [string, string])], manuskript: [['leer', 'Leeres Papier'], ['text', 'Eigener Text']] };
+const E = ETAPPEN.map(e => ['e:' + e.n, `${e.n}. ${e.titel}`] as [string, string]), W = [...THEMEN, 'Eigene'].map(t => ['w:' + t, t] as [string, string]), ZG: Auswahl = [['Hiragana', kana('h')], ['Katakana', kana('k')], ['Kanji', KANJIGRUPPEN.map(g => ['j:' + g, g])]];
+const INHALT: Record<string, Auswahl> = { zeichen: [...ZG, ['Frei', [['text', 'Eigener Text']]]], woerter: [['Etappen', E], ['Themen', W], ['Frei', [['text', 'Eigener Text']]]], karten: [['Etappen', E], ['Themen', W], ...ZG], tafel: [['h:*', 'Hiragana'], ['k:*', 'Katakana']], kalli: [['kalli', 'Alle Vorlagen'], ...KALLI.map(k => ['kalli:' + k, `${k} ${ART['j:' + k]?.de ?? ''}`] as [string, string])], manuskript: [['leer', 'Leeres Papier'], ['text', 'Eigener Text']] };
 const flach = (o: Auswahl) => o.flatMap(([k, t]) => Array.isArray(t) ? t.map(x => ({ w: x[0], t: `${k === 'Hiragana' || k === 'Katakana' ? k + ', ' : ''}${x[1]}` })) : [{ w: k, t }]);
 export function Drucken() {
   const s = useStand(), o: Druck = { ...VOREIN, ...s.ein.druck }, setze = (x: Partial<Druck>) => { const n = { ...o, ...x }; if (!flach(INHALT[n.art]).some(q => q.w === n.inhalt)) n.inhalt = flach(INHALT[n.art])[0].w; stelle({ druck: n }); };

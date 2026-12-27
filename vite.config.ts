@@ -8,7 +8,7 @@ import { defineConfig, type Plugin } from 'vite';
 const offline = (): Plugin => ({
   name: 'offline', apply: 'build',
   closeBundle() {
-    const d = 'dist', f: string[] = [], h = createHash('sha256'); const lauf = (p: string) => readdirSync(p).sort().forEach(n => { const x = join(p, n); if (statSync(x).isDirectory()) lauf(x); else if (n !== 'sw.js' && n !== '.htaccess') { f.push(relative(d, x).replaceAll('\\', '/')); h.update(readFileSync(x)); } }); lauf(d);
+    const d = 'dist', f: string[] = [], h = createHash('sha256'); const lauf = (p: string) => readdirSync(p).sort().forEach(n => { const x = join(p, n); if (statSync(x).isDirectory()) lauf(x); else if (n !== 'sw.js' && n !== '.htaccess' && !n.endsWith('.php')) { f.push(relative(d, x).replaceAll('\\', '/')); h.update(readFileSync(x)); } }); lauf(d);
     writeFileSync(join(d, 'sw.js'), readFileSync('tools/sw.js', 'utf8').replace('__VERSION__', h.digest('hex').slice(0, 12)).replace('"__DATEIEN__"', JSON.stringify(f)));
   },
 });

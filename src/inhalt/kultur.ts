@@ -1,5 +1,5 @@
 export type Frage = string[];
-export interface Artikel { id: string; t: string; j: string; thema: string; p: string[]; tipp: string; q: Frage[] }
+export interface Artikel { id: string; t: string; j: string; thema: string; p: string[]; tipp: string; q: Frage[]; quellen?: string[] }
 /* Kultur: kurze Lesestücke ---------- */
 export const KULTUR: Artikel[] = [
 {id:'garten', t:'Japanische Gärten', j:'庭', thema:'Garten', p:[
@@ -24,7 +24,7 @@ q:[['Mit welchem Stil beginnt man?','楷書 (kaisho)','草書 (sōsho)','行書 
 'Japan besteht aus vier Hauptinseln: 北海道 Hokkaidō, 本州 Honshū, 四国 Shikoku und 九州 Kyūshū. Dazu kommen Tausende kleinere Inseln bis hinunter nach 沖縄 Okinawa.',
 'Rund drei Viertel des Landes sind bergig, darum drängen sich die Städte an den Küsten. Der 富士山 ist mit 3776 Metern der höchste Berg, gut 850 Meter tiefer als die Dufourspitze.',
 'Das Land hat 47 Präfekturen, meist in acht Regionen gruppiert. Im Norden liegt meterhoch Schnee, im Süden wachsen Mangroven.'],
-tipp:'Weiter unten auf der Karte kannst du die acht Regionen antippen und dich danach abfragen lassen.',
+tipp:'Im Reiter «Karte» kannst du die acht Regionen antippen und dich danach abfragen lassen.',
 q:[['Welche ist die grösste Insel?','Honshū','Kyūshū','Shikoku'],['Wie hoch ist der Fuji?','3776 m','2962 m','4634 m'],['Wie viele Präfekturen gibt es?','47','26','12']]},
 {id:'essen', t:'Essen', j:'食', thema:'Essen', p:[
 'Die klassische Mahlzeit heisst 一汁三菜 (ichijū sansai): eine Suppe, drei Beilagen, dazu Reis. 和食 (washoku) gehört seit 2013 zum immateriellen Kulturerbe der Unesco.',

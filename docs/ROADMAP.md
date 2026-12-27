@@ -1,21 +1,23 @@
 # Roadmap
 
-## Fertig (0.1)
-- Fundament, Design, Tag und Nacht, lokale Daten, Sicherung, Offline-Betrieb
-- Schrift, Wörter, Sätze, Quiz mit drei Antworten, getrennte Lernstände
-- Schreibatelier mit Druck, Neigung, Vorlagen, Prüfung, PNG und Werksammlung
-- A4-Übungsblätter, Kultur, Regionenkarte, Nachsprechen
+## Fertig (0.2)
+- Fundament: Tag und Nacht, lokale Daten, Sicherung, Offline-Betrieb, Reiter, Tablet-Layout
+- Sprache: 100 Wörter in zehn Etappen mit Sätzen, Themenwörter, 14 Grammatikkapitel, 12 Reiseszenen, Nachsprechen, eigene Aufnahme, Tonspuren mit Tonhöhe
+- Schrift: Kana mit Herkunft, rund 100 erklärte Kanji, Lexikon mit allen 2136 Jōyō-Kanji
+- Kreativatelier: Schreiben, Scannen, Werke mit Vergleich und Untersuchung, Shodō-Kurs
+- Japan: Kultur, 15 Epochen, Eisenbahn, Karte
+- Freiwilliger Server: Abgleich und Gespräche mit Claude
 
 ## Auf echten Geräten zu prüfen
-- S Pen in Android Chrome: Druck, Neigung, Handballen, Verzögerung
-- Apple Pencil in iPadOS Safari: dasselbe, dazu Querformat und Folie
-- Spracherkennung und japanische Stimme auf beiden Geräten
-- Installation und Offline-Start ab der eigenen Adresse
+- Apple Pencil in iPadOS Safari und S Pen in Android Chrome: Druck, Neigung, Handballen, Verzögerung
+- Kameraaufnahme mit echtem Papier und echter Tusche
+- Mikrofon, Aufnahme und Tonspuren auf beiden Geräten
+- Installation und Offline-Start ab der eigenen Adresse, Server auf Cyon
 
-## Als Nächstes
-1. 100 Wörter in zehn Etappen, mit Beispielsatz pro Wort
-2. Scan-Atelier: Foto, Ränder, Entzerren, Tusche optimieren, Original behalten
-3. Portfolio: Sammlungen, Favoriten, Material, Vergleich alt und neu
-4. Eisenbahnwelt, Reisetraining, Grammatikaufbau, Shodō-Kurs, Geschichte
-5. Radikale und Schriftgeschichte, nur mit belegter Quelle
-6. Synchronisation und Dialoge über eine kleine Serverfunktion
+## Offen
+- Texte und Übersetzungen von einer Fachperson gegenlesen lassen
+- Tonspuren von Muttersprachlern
+- Historische Karten und Bildergalerien mit geklärten Rechten
+- Bilder zu Vokabeln, deutsche Bedeutungen im Lexikon
+- Fachsprache Bahn vertiefen, Verbindung zu Taktland prüfen
+- Oberfläche in einer zweiten Sprache

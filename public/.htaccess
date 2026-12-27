@@ -7,3 +7,7 @@ Header set Referrer-Policy "no-referrer"
 Header set X-Robots-Tag "noindex"
 </IfModule>
 AddType application/manifest+json .webmanifest
+<IfModule mod_headers.c>
+Header set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+Header set Permissions-Policy "microphone=(self), camera=(self), geolocation=()"
+</IfModule>

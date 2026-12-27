@@ -10,7 +10,15 @@
 
 **Spracherkennung nur nach Zustimmung.** Der Browser schickt den Ton meist an seinen Hersteller.
 
-**Kein Claude-Dialog in der eigenen App.** Er bräuchte einen API-Schlüssel, und der gehört nie ins Frontend. Dafür braucht es später eine kleine Serverfunktion. Bis dahin gibt es die Dialoge in Niwa.
+**Dialoge und Abgleich über eine einzige PHP-Datei.** Cyon führt PHP aus, darum braucht es keinen weiteren Dienst. Der API-Schlüssel bleibt auf dem Server. Ohne Einrichtung bleibt alles lokal, und die gespielten Reiseszenen gehen auch offline.
+
+**Referenz-Tonspuren statt Gerätestimme.** Je nach Gerät fehlt eine japanische Stimme oder sie betont falsch. Die Spuren stammen von Open JTalk und folgen dessen Akzentwörterbuch. Es ist eine künstliche Stimme. Aufnahmen von Muttersprachlern können sie später ersetzen: gleiche Schlüssel in `ton.json`, neue MP3-Pakete.
+
+**Scan ohne OpenCV.** Rand finden, entzerren und aufhellen sind rund 100 Zeilen in `kern/bild.ts`. OpenCV.js wäre mehrere Megabyte gross.
+
+**Fotos sagen nichts über die Strichfolge.** Die Untersuchung vergleicht nur Silhouette, Lage, Schwerpunkt und Weissraum und heisst überall «Einschätzung».
+
+**Reiter als Noren.** Jeder Hauptbereich hat höchstens fünf Stoffbahnen mit Kanji und Beschriftung. Jeder Reiter hat eine eigene Adresse, zum Beispiel `#atelier-scan`.
 
 **Eigener Service Worker statt Zusatzpaket.** Rund 15 Zeilen in `tools/sw.js`. Neue Versionen übernehmen erst nach «Neu laden».
 

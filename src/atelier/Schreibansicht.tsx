@@ -6,6 +6,7 @@ import { pinselVorlagen, useStriche, type Pinselpfad } from '../kern/striche';
 import { pfad, pruefeZeichen, type Ort } from '../kern/strichpruefung';
 import type { Format, Strich } from '../kern/typen';
 import { Icon, Schalter, melde } from '../ui/teile';
+import { fingerFrage } from '../ui/finger';
 import { verbinde } from './eingabe';
 import { alsPNG, FARBEN, maleAlle, Maler, VERHAELTNIS } from './pinsel';
 
@@ -42,14 +43,14 @@ export default function Schreibansicht({ start, zu }: { start: string; zu: () =>
       weiter(p) { if (s && m) { s.p.push(p); m.punkt(p); } },
       ende() { if (s && m) { m.ende(); striche.current.push(s); weg.current = []; sync(); } s = m = null; },
       abbruch() { s = m = null; neu(); },
-      stiftErkannt() { if (!jetzt.current.ein.nurStift) { stelle({ nurStift: true }); melde('Stift erkannt. Finger und Handballen werden ignoriert.'); } },
+      stiftErkannt() { if (!jetzt.current.ein.nurStift) { stelle({ nurStift: true }); melde('Stift erkannt. Finger und Handballen werden ignoriert.'); } }, fingerIgnoriert: fingerFrage,
     });
   }, [neu]);
   const zurueck = () => { const s = striche.current.pop(); if (s) weg.current.push(s); neu(); sync(); setUrteil(null); };
   const vorwaerts = () => { const s = weg.current.pop(); if (s) striche.current.push(s); neu(); sync(); };
   const leeren = () => { if (!striche.current.length) return; weg.current = [...striche.current].reverse(); striche.current = []; neu(); sync(); setUrteil(null); };
   const schliesse = () => { if (striche.current.length && gesichert.current !== striche.current.length) setFrage(true); else zu(); };
-  const sichern = async () => { if (!striche.current.length) return false; try { const s = structuredClone(striche.current); await sichereWerk({ id: crypto.randomUUID?.() ?? String(Date.now() + Math.random()), datum: Date.now(), zeichen: z, notiz: '', format, striche: s, bild: await alsPNG(s, format, 1400) }); gesichert.current = s.length; zaehle(); melde('In deinen Werken gesichert.'); return true; } catch { melde('Sichern ging nicht. Speichere das Blatt als PNG.'); return false; } };
+  const sichern = async () => { if (!striche.current.length) return false; try { const s = structuredClone(striche.current); await sichereWerk({ id: crypto.randomUUID?.() ?? String(Date.now() + Math.random()), datum: Date.now(), zeichen: z, notiz: '', format, striche: s, quelle: 'digital', bild: await alsPNG(s, format, 1400) }); gesichert.current = s.length; zaehle(); melde('In deinen Werken gesichert.'); return true; } catch { melde('Sichern ging nicht. Speichere das Blatt als PNG.'); return false; } };
   const png = async () => { if (!striche.current.length) return; const ok = await speichereDatei(await alsPNG(striche.current, format, 2400), `Kakehashi ${ART['j:' + z]?.de.split(',')[0] ?? 'Blatt'} ${new Date().toISOString().slice(0, 10)}.png`.replace(/[^\wäöüÄÖÜ .-]/g, '')); melde(ok ? 'PNG gespeichert.' : 'Speichern ging nicht.'); };
   const pruefe = () => { if (S) setUrteil(pruefeZeichen(striche.current.filter(s => s.w !== 'radierer').map(s => s.p.map(p => [(p[0] - RAND) / (1 - 2 * RAND) * 109, (p[1] - RAND) / (1 - 2 * RAND) * 109] as Ort)), S)); };
   const taste = (e: React.KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? vorwaerts() : zurueck(); } else if (e.key === 'Escape') { if (optionen) setOptionen(false); else schliesse(); } };

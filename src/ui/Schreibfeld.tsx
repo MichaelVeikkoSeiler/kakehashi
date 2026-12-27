@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { verbinde } from '../atelier/eingabe';
-import { holeStand } from '../kern/speicher';
+import { holeStand, stelle } from '../kern/speicher';
 import { useStriche } from '../kern/striche';
 import { pfad, pruefeStrich, type Ort } from '../kern/strichpruefung';
+
+import { fingerFrage } from './finger';
 
 type Modus = 'zeig' | 'nach' | 'aus';
 /** Übungsfeld mit Prüfung nach jedem Strich. fertig meldet die Zahl der Fehlversuche und ob auswendig geschrieben wurde. */
@@ -14,9 +16,9 @@ export function Schreibfeld({ z, fertig, modus: m0 = 'nach', fest }: { z: string
   useEffect(() => { neu(m0); }, [z, m0]);
   useEffect(() => {
     const el = feld.current!; const mal = () => stift.current?.setAttribute('d', roh.current ? 'M' + roh.current.map(p => p.map(v => v.toFixed(1)).join(' ')).join('L') : 'M0 0'); const weg = () => { roh.current = null; mal(); };
-    return verbinde(el, () => ({ nurStift: false, neigung: false }), {
+    return verbinde(el, () => ({ nurStift: holeStand().ein.nurStift, neigung: false }), {
       beginn(p) { if (j.current.m === 'zeig') neu('nach'); roh.current = [[p[0] * 109, p[1] * 109]]; },
-      weiter(p) { roh.current?.push([p[0] * 109, p[1] * 109]); mal(); }, abbruch: weg, stiftErkannt() {},
+      weiter(p) { roh.current?.push([p[0] * 109, p[1] * 109]); mal(); }, abbruch: weg, stiftErkannt() { if (!holeStand().ein.nurStift) stelle({ nurStift: true }); }, fingerIgnoriert: fingerFrage,
       ende() {
         const r = roh.current; weg(); const { S, i, m, fertig } = j.current; if (!r || !S || i >= S.length || m === 'zeig') return; const u = pruefeStrich(r, S, i);
         if (u.ok) { setI(i + 1); setFehl(0); if (i + 1 === S.length) { setHin(patzer.current ? 'Geschafft. Noch einmal, dann sitzt es.' : 'Sauber geschrieben, jeder Strich stimmt.'); fertig?.(patzer.current, m === 'aus'); } else setHin(''); }

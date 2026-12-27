@@ -2,8 +2,8 @@ import type { Einstellungen, Kartenstand, Lernstand, Stand } from './typen';
 import { KOENNEN } from './typen';
 import { DECKEL_WAHL } from './lernsystem';
 
-export const EIN: Einstellungen = { umschrift: true, tempo: .85, ziel: 20, thema: 'auto', spracheErlaubt: false, links: false, nurStift: false, neigung: true, druck: {}, sicherung: 0, t: 0 };
-export const leer = (): Stand => ({ version: 1, karten: {}, tage: {}, eigene: {}, ein: { ...EIN } });
+export const EIN: Einstellungen = { umschrift: true, tempo: .85, ziel: 20, thema: 'auto', spracheErlaubt: false, links: false, nurStift: false, neigung: true, druck: {}, sicherung: 0, stimme: 'referenz', t: 0 };
+export const leer = (): Stand => ({ version: 1, karten: {}, tage: {}, eigene: {}, ein: { ...EIN }, kurse: {}, wegWerke: {} });
 const schluessel = (a: object = {}, b: object = {}) => new Set([...Object.keys(a), ...Object.keys(b)]);
 
 /** Führt zwei Stände zusammen. Pro Können gewinnt der jüngere Eintrag, es geht nichts verloren. */
@@ -12,6 +12,7 @@ export function vereine(a: Stand, b: Stand): Stand {
   for (const id of schluessel(a.karten, b.karten)) { const k: Kartenstand = {}; for (const f of KOENNEN) { const x = a.karten[id]?.[f], y = b.karten[id]?.[f]; const n = !y || (x && x.t >= y.t) ? x : y; if (n) k[f] = n; } o.karten[id] = k; }
   for (const id of schluessel(a.eigene, b.eigene)) { const x = a.eigene[id], y = b.eigene[id]; o.eigene[id] = !y || (x && x.t >= y.t) ? x : y; }
   for (const t of schluessel(a.tage, b.tage)) o.tage[t] = Math.max(a.tage[t] ?? 0, b.tage[t] ?? 0);
+  for (const f of ['kurse', 'wegWerke'] as const) for (const k of schluessel(a[f], b[f])) o[f][k] = Math.max(a[f][k] ?? 0, b[f][k] ?? 0);
   o.ein = a.ein.t >= b.ein.t ? { ...EIN, ...a.ein } : { ...EIN, ...b.ein }; return o;
 }
 
@@ -30,6 +31,7 @@ export function lies(x: unknown): Stand | null {
   }
   if (istObj(x.tage)) for (const [t, n] of Object.entries(x.tage)) if (/^\d{4}-\d\d-\d\d$/.test(t)) s.tage[t] = zahl(n, 0, 1e5, 0);
   if (istObj(x.eigene)) for (const [id, w] of Object.entries(x.eigene)) if (/^w:./.test(id) && istObj(w)) s.eigene[id] = { l: String(w.l ?? ''), k: String(w.k ?? ''), de: String(w.de ?? ''), t: zahl(w.t, 0, 1e14, 0), ...(w.weg ? { weg: true } : {}) };
+  for (const f of ['kurse', 'wegWerke'] as const) if (istObj(x[f])) for (const [k, n] of Object.entries(x[f])) s[f][k] = zahl(n, 0, 1e14, 0);
   if (!niwa && istObj(x.ein)) { const e = x.ein; s.ein = { ...EIN, ...Object.fromEntries(Object.entries(e).filter(([k, v]) => k in EIN && typeof v === typeof (EIN as any)[k])) } as Einstellungen; }
   return s;
 }

@@ -1,4 +1,6 @@
 import { KANJI } from '../inhalt/kanji';
+import { ETAPPEN } from '../inhalt/etappen';
+import { SZENEN } from '../inhalt/reisen';
 import { MUSTER } from '../inhalt/saetze';
 import { WOERTER } from '../inhalt/woerter';
 import { basis, ruhe } from './plattform';
@@ -19,7 +21,8 @@ let LES: [string, string][] | null = null;
 export function lesung(s: string): string {
   if (!LES) {
     const m = new Map<string, string>(), add = (k: string, l: string) => { k = rein(k); l = rein(l); if (/[一-龯]/.test(k) && !m.has(k)) m.set(k, l); };
-    MUSTER.forEach(p => p.s.forEach(([l, k]) => { const a = l.split(' '); k.split(' ').forEach((x, i) => add(x, a[i])); })); WOERTER.forEach(w => add(w.k, w.l)); KANJI.forEach(k => add(k.bsp.k, k.bsp.l));
+    const satz = (l: string, k: string) => { const a = l.split(' '); k.split(' ').forEach((x, i) => add(x, a[i])); };
+    MUSTER.forEach(p => p.s.forEach(([l, k]) => satz(l, k))); ETAPPEN.forEach(e => e.w.forEach(w => { satz(w.satz.l, w.satz.k); add(w.k, w.l); })); SZENEN.forEach(s => s.z.forEach(z => z.ich.forEach(x => satz(x.l, x.k)))); WOERTER.forEach(w => add(w.k, w.l)); KANJI.forEach(k => add(k.bsp.k, k.bsp.l));
     LES = [...m].sort((a, b) => b[0].length - a[0].length);
   }
   s = rein(s); for (const [k, l] of LES) s = s.split(k).join(l); return s;

@@ -11,7 +11,7 @@ npm test         # Tests der Kernlogik
 npm run build    # baut die fertige Webapp nach dist/
 ```
 
-Durchlauf im Browser: `npm run build && npx vite preview --port 4173`, dann `python3 tests/browser.py` (braucht Playwright).
+Durchlauf im Browser: `npm run build`, dann `python3 tests/browser.py` (braucht Playwright und PHP).
 
 ## Aufbau
 
@@ -22,7 +22,9 @@ Durchlauf im Browser: `npm run build && npx vite preview --port 4173`, dann `pyt
 | `src/atelier` | Stifteingabe, Pinsel, Schreibansicht |
 | `src/ui` | Gemeinsame Bausteine, Lernsitzung, Garten |
 | `src/seiten` | Eine Datei pro Bereich |
-| `public/data` | Strichdaten, Pinselvorlagen, Lesungen, Karte (erzeugt mit `tools/daten.py`) |
+| `public/ton` | Referenz-Tonspuren und Tonhöhen (erzeugt mit `tools/ton.py`) |
+| `public/api`, `server` | Freiwilliger Server, siehe `docs/SERVER.md` |
+| `public/data` | Strichdaten, Pinselvorlagen, Lesungen, Karte (erzeugt mit `tools/daten.py` und `tools/lexikon.py`) |
 
 ## Auf Cyon veröffentlichen
 
