@@ -20,6 +20,8 @@ export let dauerhaft = false;
 const hoerer = new Set<() => void>();
 const melde = () => { nummer++; hoerer.forEach(h => h()); };
 const abo = (h: () => void) => { hoerer.add(h); return () => { hoerer.delete(h); }; };
+/** Meldet jede Änderung an Lernstand oder Werken. */
+export const abonniere = abo;
 export const holeStand = () => stand;
 export const useStand = () => { useSyncExternalStore(abo, () => nummer); return stand; };
 export const useWerke = () => { useSyncExternalStore(abo, () => nummer); return werke; };
@@ -52,6 +54,8 @@ export function setzeWort(l: string, k: string, de: string): boolean { const id 
 export function loescheWort(id: string) { aendere(s => ({ ...s, eigene: { ...s.eigene, [id]: { ...s.eigene[id], weg: true, t: Date.now() } } })); setzeEigene(stand.eigene); melde(); }
 
 export async function sichereWerk(w: Werk) { w = { ...w, t: w.t ?? Date.now() }; if (!db) throw new Error('Kein Speicher'); const t = db.transaction('werke', 'readwrite'); t.objectStore('werke').put(w); await fertig(t); werke = [w, ...werke.filter(x => x.id !== w.id)].sort((a, b) => b.datum - a.datum); melde(); }
+/** Ändert einzelne Angaben. Nimmt immer den neusten Stand, damit zwei schnelle Änderungen sich nicht überschreiben. */
+export async function aendereWerk(id: string, o: Partial<Werk>) { const w = werke.find(x => x.id === id); if (!w) return; const n = { ...w, ...o, t: Date.now() }; werke = werke.map(x => x.id === id ? n : x).sort((a, b) => b.datum - a.datum); melde(); await sichereWerk(n); }
 export async function loescheWerk(id: string) { if (!db) return; const t = db.transaction('werke', 'readwrite'); t.objectStore('werke').delete(id); await fertig(t); werke = werke.filter(x => x.id !== id); aendere(s => ({ ...s, wegWerke: { ...s.wegWerke, [id]: Date.now() } })); }
 
 /* ---------- Sicherung: eine Datei mit Lernstand und Werken ---------- */

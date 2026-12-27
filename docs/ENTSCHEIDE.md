@@ -23,3 +23,7 @@
 **Eigener Service Worker statt Zusatzpaket.** Rund 15 Zeilen in `tools/sw.js`. Neue Versionen übernehmen erst nach «Neu laden».
 
 **Internationalisierung noch nicht vorbereitet.** Texte stehen in den Komponenten. Auslagern, wenn eine zweite Sprache wirklich kommt.
+
+**Claude ist der Hauptort, Cyon bleibt möglich.** Die App läuft unter einer festen Claude-Adresse. `kern/konto.ts` gleicht Lernstand und Werke über das Claude-Konto ab. Acht Teildokumente halten jedes unter der Grenze von 256 KB, Bilder liegen als eigene Dateien. Auf eigenem Hosting greift stattdessen `kern/server.ts`.
+
+**Korrekturen kommen aus der App.** Jede Meldung liegt in der Sammlung `korrekturen` mit Ort, Gerät und Zusammenhang. Status: `offen`, `frage`, `erledigt`. Nach dem Umsetzen `status` und `antwort` eintragen.

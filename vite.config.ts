@@ -12,4 +12,4 @@ const offline = (): Plugin => ({
     writeFileSync(join(d, 'sw.js'), readFileSync('tools/sw.js', 'utf8').replace('__VERSION__', h.digest('hex').slice(0, 12)).replace('"__DATEIEN__"', JSON.stringify(f)));
   },
 });
-export default defineConfig({ base: './', plugins: [react(), offline()], resolve: { alias: { html2canvas: '/leer.js', dompurify: '/leer.js', canvg: '/leer.js' } }, build: { chunkSizeWarningLimit: 900 } });
+export default defineConfig({ define: { __VERSION__: JSON.stringify(JSON.parse(readFileSync('package.json', 'utf8')).version) }, base: './', plugins: [react(), offline()], resolve: { alias: { html2canvas: '/leer.js', dompurify: '/leer.js', canvg: '/leer.js' } }, build: { chunkSizeWarningLimit: 900 } });

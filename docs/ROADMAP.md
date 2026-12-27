@@ -1,12 +1,13 @@
 # Roadmap
 
-## Fertig (0.2)
+## Fertig (0.3)
 - Fundament: Tag und Nacht, lokale Daten, Sicherung, Offline-Betrieb, Reiter, Tablet-Layout
 - Sprache: 100 Wörter in zehn Etappen mit Sätzen, Themenwörter, 14 Grammatikkapitel, 12 Reiseszenen, Nachsprechen, eigene Aufnahme, Tonspuren mit Tonhöhe
 - Schrift: Kana mit Herkunft, rund 100 erklärte Kanji, Lexikon mit allen 2136 Jōyō-Kanji
 - Kreativatelier: Schreiben, Scannen, Werke mit Vergleich und Untersuchung, Shodō-Kurs
 - Japan: Kultur, 15 Epochen, Eisenbahn, Karte
 - Papier: Übungsblätter, Lernkarten, Registerblätter, Kontrollblatt und Schreibjahr
+- Feste Adresse in Claude mit Abgleich über das Konto und Korrekturmeldung aus der App
 - Freiwilliger Server: Abgleich und Gespräche mit Claude
 
 ## Auf echten Geräten zu prüfen

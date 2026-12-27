@@ -11,7 +11,7 @@ npm test         # Tests der Kernlogik
 npm run build    # baut die fertige Webapp nach dist/
 ```
 
-Durchlauf im Browser: `npm run build`, dann `python3 tests/browser.py` (braucht Playwright und PHP).
+Durchlauf im Browser: `npm run build`, dann `python3 tests/browser.py` und `python3 tests/konto.py` (brauchen Playwright und PHP).
 
 ## Aufbau
 

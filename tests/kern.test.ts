@@ -13,6 +13,7 @@ import { SHODO } from '../src/inhalt/shodo';
 import { QUELLEN } from '../src/inhalt/quellen';
 import { HERKUNFT } from '../src/inhalt/herkunft';
 import { entzerre, findeEcken, maske, optimiere, REGLER, vergleiche, type Bild, type Ecken } from '../src/kern/bild';
+import { fuege, zerlege } from '../src/kern/konto';
 import { zip } from '../src/kern/zip';
 import { moren } from '../src/kern/umschrift';
 import { alle, ART } from '../src/kern/karten';
@@ -85,3 +86,9 @@ describe('Scan', () => {
   it('vergleicht Silhouetten', () => { const g = maske(optimiere(entzerre(foto(), E, 500), REGLER))!; expect(vergleiche(g, g).aehnlich).toBe(1); });
 });
 it('ZIP beginnt und endet richtig', async () => { const b = new Uint8Array(await (await zip([{ name: 'ä.txt', b: new Blob(['hallo']) }])).arrayBuffer()); expect([...b.slice(0, 4)]).toEqual([80, 75, 3, 4]); expect([...b.slice(-22, -18)]).toEqual([80, 75, 5, 6]); });
+
+describe('Konto', () => {
+  const l = (b: number, t: number) => ({ b, d: '2026-12-28', ok: b, no: 0, t });
+  it('zerlegt und fügt den Stand verlustfrei, auch gross', () => { const s = leer(); for (const a of alle()) s.karten[a.id] = { lesen: l(3, 1798407427000), verstehen: l(2, 1798407427001), schreiben: l(1, 1798407427002) }; s.tage['2026-12-27'] = 4; s.kurse.x = 5; const t = zerlege(s); for (const j of Object.values(t)) expect(new Blob([j]).size).toBeLessThan(100000); const f = fuege(t)!; expect(f.karten).toEqual(s.karten); expect(f.tage).toEqual(s.tage); expect(f.kurse).toEqual(s.kurse); });
+  it('kommt auf zwei Geräten zum selben Text, egal in welcher Reihenfolge', () => { const a = leer(), b = leer(); a.karten = { 'k:い': { lesen: l(1, 7) }, 'k:あ': { lesen: l(2, 7) } }; b.karten = { 'k:あ': { lesen: l(3, 7) }, 'k:う': { lesen: l(1, 2) } }; a.ein.nurStift = true; b.ein.links = true; expect(zerlege(vereine(a, b))).toEqual(zerlege(vereine(b, a))); });
+});

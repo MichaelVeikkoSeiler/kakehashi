@@ -1,5 +1,6 @@
 /* Freiwilliger Server auf dem eigenen Hosting: gleicht Geräte ab und leitet Dialoge an Claude weiter. Ohne Einrichtung bleibt alles lokal. */
 import { useSyncExternalStore } from 'react';
+import { gleicheKontoAb, starteKonto } from './konto';
 import { basis, inVorschau, klaudeAnfrage } from './plattform';
 import { entpacke, holeStand, holeWerke, packe, sichereWerk, uebernimm } from './speicher';
 import { lies } from './stand';
@@ -11,7 +12,7 @@ const ruf = async (q: string, o: RequestInit = {}) => { const r = await fetch(ba
 const TEXT: Record<number, string> = { 401: 'Das Passwort stimmt nicht.', 429: 'Zu viele Versuche. Warte eine Viertelstunde.', 503: 'Der Server ist noch nicht eingerichtet.', 404: 'Unter dieser Adresse liegt kein Kakehashi-Server.', 413: 'Ein Werk ist zu gross für den Server.' };
 let laeuft = false, nochmals = false;
 export async function gleicheAb(): Promise<void> {
-  if (!wort || inVorschau) return; if (laeuft) { nochmals = true; return; } laeuft = true; setze({ t: 'Gleicht ab …' });
+  if (inVorschau) { await gleicheKontoAb(); return; } if (!wort) return; if (laeuft) { nochmals = true; return; } laeuft = true; setze({ t: 'Gleicht ab …' });
   try {
     for (let i = 0; ; i++) { const r = await ruf('a=stand'), v = r.headers.get('X-Stand') ?? '', text = await r.text(), fern = text ? lies(JSON.parse(text)) : null; if (text && !fern) throw new Error('Format'); if (fern) await uebernimm(fern); const j = JSON.stringify(holeStand()); if (j === text) break;
       try { await ruf('a=stand', { method: 'PUT', body: j, headers: { 'X-Stand': v } }); break; } catch (e: any) { if (e.status !== 409 || i > 3) throw e; } }
@@ -26,7 +27,7 @@ export async function verbindeServer(p: string): Promise<boolean> { wort = p; tr
 export function trenne(leer = true) { wort = ''; try { localStorage.removeItem(SCHL); } catch { /* egal */ } setze({ an: false, dialog: false, ...(leer ? { t: '' } : {}) }); }
 /** Nach dem Start und nach Änderungen mit etwas Abstand abgleichen. */
 export function starteAbgleich() {
-  if (inVorschau) { klaudeAnfrage().then(s => { if (s) setze({ dialog: true }); }); return; } if (!wort) return; ruf('a=lage').then(r => r.json()).then(r => setze({ dialog: !!r.dialog })).catch(() => {}); gleicheAb();
+  if (inVorschau) { klaudeAnfrage().then(s => { if (s) setze({ dialog: true }); }); starteKonto((t, an) => setze({ t, an })).catch(() => setze({ t: 'Der Abgleich konnte nicht starten. Lade die Seite neu.' })); return; } if (!wort) return; ruf('a=lage').then(r => r.json()).then(r => setze({ dialog: !!r.dialog })).catch(() => {}); gleicheAb();
   document.addEventListener('visibilitychange', () => { gleicheAb(); }); addEventListener('online', () => { gleicheAb(); }); setInterval(() => { if (!document.hidden) gleicheAb(); }, 120000);
 }
 export interface Antwort { ja: string; romaji: string; de: string; korrektur: string; idee: string }

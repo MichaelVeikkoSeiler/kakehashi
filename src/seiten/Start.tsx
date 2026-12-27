@@ -1,6 +1,8 @@
 import { useMemo } from 'react';
 import { ART, WEG, wegKarten } from '../kern/karten';
 import { faellig, inTagen, serie, sitztFest, tag } from '../kern/lernsystem';
+import { inVorschau } from '../kern/plattform';
+import { useServer } from '../kern/server';
 import { useStand, useWerke } from '../kern/speicher';
 import { lektion, pruefe } from '../kern/aufgaben';
 import { gartenSVG, STUFEN } from '../ui/garten';
@@ -13,7 +15,7 @@ import type { Ablauf } from '../App';
 
 export const T_START = [['heute', '今', 'Heute'], ['fortschritt', '歩', 'Fortschritt']];
 export function Start({ uebe, schreibe, quizze, teil }: Ablauf & { teil: string }) {
-  const s = useStand(), werke = useWerke(), ids = Object.keys(s.karten).filter(i => ART[i]), n = ids.length, f = faellig(s, i => !!ART[i]);
+  const s = useStand(), v = useServer(), werke = useWerke(), ids = Object.keys(s.karten).filter(i => ART[i]), n = ids.length, f = faellig(s, i => !!ART[i]);
   const i = WEG.findIndex(w => wegKarten(w).some(a => !s.karten[a.id])), jetzt = WEG[i], st = STUFEN.find(x => n < x[0]), heute = s.tage[tag()] ?? 0;
   const woche = Array.from({ length: 7 }, (_, k) => { const d = new Date(); d.setDate(d.getDate() - 6 + k); return [d.toLocaleDateString('de-CH', { weekday: 'short' }), s.tage[inTagen(-6 + k)] ?? 0] as const; });
   const bild = useMemo(() => ({ __html: gartenSVG(n) }), [n]), tg = serie(s.tage);
@@ -23,9 +25,9 @@ export function Start({ uebe, schreibe, quizze, teil }: Ablauf & { teil: string 
   return <><div className="gwrap" dangerouslySetInnerHTML={bild} />
     <div className="band knapp"><Reiter seite="start" teile={T_START} jetzt={teil} /></div><section className="band start"><div className="stapel"><h1>{n ? 'Schön, dass du übst' : 'Der erste Strich'}</h1><p>{st ? `Noch ${st[0] - n} ${st[0] - n === 1 ? 'Karte' : 'Karten'}, dann ${/Koi|Kraniche/.test(st[2]) ? 'kommen' : 'kommt'} ${st[2]} in deinen Garten.` : 'Dein Garten ist vollständig. Jetzt zählt die Pflege.'}</p>
       <div className="reihe">{f.length > 0 && <button className="haupt" onClick={() => uebe('Wiederholen', f.slice(0, 20).map(x => pruefe(ART[x.id], x.f, s.karten[x.id][x.f]!.b)))}>{f.length > 20 ? `20 von ${f.length}` : f.length} wiederholen</button>}{jetzt && <button className={f.length ? '' : 'haupt'} onClick={() => uebe(jetzt[0], lektion(wegKarten(jetzt), s))}>Lektion: {jetzt[0]}</button>}<button onClick={() => schreibe('永')}><Icon n="atelier" />Schreiben</button><button onClick={quizze}>Quiz</button></div>
-      {alt && <p className="hinweisband">{s.ein.sicherung ? 'Deine letzte Sicherung ist über zwei Wochen alt.' : 'Du hast noch keine Sicherung.'} <a href="#einstellungen">Jetzt sichern</a></p>}</div>
+      {alt && !inVorschau && <p className="hinweisband">{s.ein.sicherung ? 'Deine letzte Sicherung ist über zwei Wochen alt.' : 'Du hast noch keine Sicherung.'} <a href="#einstellungen">Jetzt sichern</a></p>}</div>
       <div className="stapel"><dl className="zahlen"><div><dt>Wörter</dt><dd>{ids.filter(x => ART[x].typ === 'wort').length}</dd></div><div><dt>Schriftzeichen</dt><dd>{ids.filter(x => ART[x].typ !== 'wort').length}</dd></div><div><dt>Sitzen fest</dt><dd>{ids.filter(x => sitztFest(s.karten[x])).length}</dd></div></dl>
-        <div><p>Heute {heute} von {s.ein.ziel} Aufgaben{tg > 1 ? `, ${tg} Tage in Folge` : ''}</p><Balken w={Math.min(1, heute / s.ein.ziel)} t="Tagesziel" /></div><div className="woche">{woche.map(([t, k]) => <div key={t}><i style={{ height: Math.max(3, Math.min(1, k / s.ein.ziel) * 44) }} className={k ? 'an' : ''} title={`${k} Aufgaben`} />{t}</div>)}</div></div></section>
+        <div><p>Heute {heute} von {s.ein.ziel} Aufgaben{tg > 1 ? `, ${tg} Tage in Folge` : ''}</p><Balken w={Math.min(1, heute / s.ein.ziel)} t="Tagesziel" /></div><div className="woche">{woche.map(([t, k]) => <div key={t}><i style={{ height: Math.max(3, Math.min(1, k / s.ein.ziel) * 44) }} className={k ? 'an' : ''} title={`${k} Aufgaben`} />{t}</div>)}</div>{v.t && <p className="klein" role="status">{v.t}</p>}</div></section>
     <section className="band ton stapel"><h2>Weiter geht’s</h2><div className="wege">{et && <button onClick={() => uebe(et.titel, lektion(auswahl('e:' + et.n), s))}><Ja>語</Ja><b>Etappe {et.n}: {et.titel}</b><span className="leise">Fünf neue Wörter</span></button>}{gr && <a href="#sprache-grammatik"><Ja>{gr.j}</Ja><b>{gr.t}</b><span className="leise">Grammatik</span></a>}<a href="#sprache-reisen"><Ja>旅</Ja><b>Eine Szene spielen</b><span className="leise">Reisetraining</span></a><a href="#atelier"><Ja>書</Ja><b>Ins Kreativatelier</b><span className="leise">Schreiben, scannen, sammeln</span></a><a href="#japan-bahn"><Ja>鉄</Ja><b>Eisenbahnwelt</b><span className="leise">Shinkansen, Durchsagen, Fans</span></a></div></section>
     <section className="band"><h2>Schriftweg</h2><ol className="weg">{WEG.map((w, k) => { const a = wegKarten(w), d = a.filter(x => s.karten[x.id]).length; return <li key={k}><button onClick={() => uebe(w[0], lektion(a, s))} className={k === i ? 'jetzt' : ''}><Ja>{a[0].ja}</Ja><div>{w[0]}<Balken w={d / a.length} t={w[0]} /></div><span className="leise">{d}/{a.length}</span></button></li>; })}</ol></section>
     {werke.length > 0 && <section className="band ton"><div className="kopfzeile"><h2>Zuletzt geschrieben</h2><a href="#atelier-werke">Alle Werke</a></div><div className="galerie klein">{werke.slice(0, 4).map(w => <a key={w.id} href="#atelier-werke" aria-label={'Werk ' + w.zeichen}><Bild b={w.bild} t={w.zeichen} /></a>)}</div></section>}</>;

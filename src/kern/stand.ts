@@ -6,11 +6,14 @@ export const EIN: Einstellungen = { umschrift: true, tempo: .85, ziel: 20, thema
 export const leer = (): Stand => ({ version: 1, karten: {}, tage: {}, eigene: {}, ein: { ...EIN }, kurse: {}, wegWerke: {} });
 const schluessel = (a: object = {}, b: object = {}) => new Set([...Object.keys(a), ...Object.keys(b)]);
 
+/** Der jüngere Eintrag gewinnt. Bei gleicher Zeit entscheidet der Inhalt, damit alle Geräte gleich wählen. */
+const juenger = <T extends { t: number }>(x?: T, y?: T): T | undefined => !y ? x : !x ? y : x.t !== y.t ? (x.t > y.t ? x : y) : JSON.stringify(x) >= JSON.stringify(y) ? x : y;
+
 /** Führt zwei Stände zusammen. Pro Können gewinnt der jüngere Eintrag, es geht nichts verloren. */
 export function vereine(a: Stand, b: Stand): Stand {
   const o = leer();
-  for (const id of schluessel(a.karten, b.karten)) { const k: Kartenstand = {}; for (const f of KOENNEN) { const x = a.karten[id]?.[f], y = b.karten[id]?.[f]; const n = !y || (x && x.t >= y.t) ? x : y; if (n) k[f] = n; } o.karten[id] = k; }
-  for (const id of schluessel(a.eigene, b.eigene)) { const x = a.eigene[id], y = b.eigene[id]; o.eigene[id] = !y || (x && x.t >= y.t) ? x : y; }
+  for (const id of schluessel(a.karten, b.karten)) { const k: Kartenstand = {}; for (const f of KOENNEN) { const n = juenger(a.karten[id]?.[f], b.karten[id]?.[f]); if (n) k[f] = n; } o.karten[id] = k; }
+  for (const id of schluessel(a.eigene, b.eigene)) { o.eigene[id] = juenger(a.eigene[id], b.eigene[id])!; }
   for (const t of schluessel(a.tage, b.tage)) o.tage[t] = Math.max(a.tage[t] ?? 0, b.tage[t] ?? 0);
   for (const f of ['kurse', 'wegWerke'] as const) for (const k of schluessel(a[f], b[f])) o[f][k] = Math.max(a[f][k] ?? 0, b[f][k] ?? 0);
   o.ein = a.ein.t >= b.ein.t ? { ...EIN, ...a.ein } : { ...EIN, ...b.ein }; return o;

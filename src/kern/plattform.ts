@@ -8,6 +8,7 @@ export async function speichereDatei(b: Blob, name: string): Promise<boolean> {
   const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000); return true;
 }
 let ctts: any = null; if (inVorschau) claude!.use('tts').then(t => { ctts = t; }).catch(() => {});
+export const hol = async (n: string) => inVorschau ? await claude!.use(n).catch(() => null) as any : null;
 export const klaudeAnfrage = async () => inVorschau ? await claude!.use('sample').catch(() => null) as any : null;
 let stimmen: SpeechSynthesisVoice[] = []; const synth = globalThis.speechSynthesis;
 if (synth) { const l = () => { stimmen = synth.getVoices().filter(v => /^ja/i.test(v.lang)); }; l(); synth.addEventListener?.('voiceschanged', l); }

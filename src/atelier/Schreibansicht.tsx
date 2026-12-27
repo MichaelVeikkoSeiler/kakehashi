@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ART } from '../kern/karten';
 import { sichereWerk, stelle, useStand, zaehle } from '../kern/speicher';
-import { speichereDatei } from '../kern/plattform';
+import { inVorschau, speichereDatei } from '../kern/plattform';
 import { pinselVorlagen, useStriche, type Pinselpfad } from '../kern/striche';
 import { pfad, pruefeZeichen, type Ort } from '../kern/strichpruefung';
 import type { Format, Strich } from '../kern/typen';
-import { Icon, Schalter, melde } from '../ui/teile';
+import { Icon, Schalter, korrektur, melde } from '../ui/teile';
 import { fingerFrage } from '../ui/finger';
+import { holeEntwurf, merkeEntwurf } from './entwurf';
 import { verbinde } from './eingabe';
 import { alsPNG, FARBEN, maleAlle, Maler, VERHAELTNIS } from './pinsel';
 
@@ -16,16 +17,17 @@ const GITTER = [['kreuz', 'Kreuz'], ['stern', 'Kreuz und Diagonalen'], ['neun', 
 const RAND = .07;
 
 export default function Schreibansicht({ start, zu }: { start: string; zu: () => void }) {
-  const { ein } = useStand(); const [z, setZ] = useState(start); const S = useStriche(z || 'あ');
+  const { ein } = useStand(); const [alt] = useState(() => { const e = holeEntwurf(); return e?.z === start ? e : null; }), [z, setZ] = useState(start); const S = useStriche(z || 'あ');
   const [w, setW] = useState<Strich['w']>('pinsel'), [gr, setGr] = useState<Record<string, number>>({}), [farbe, setFarbe] = useState(0), [tr, setTr] = useState(.5);
-  const [format, setFormat] = useState<Format>('quadrat'), [gitter, setGitter] = useState('kreuz'), [vor, setVor] = useState<Vorlage>(start ? 'pinsel' : 'keine'), [nr, setNr] = useState(false), [lauf, setLauf] = useState(0);
-  const [optionen, setOptionen] = useState(false), [urteil, setUrteil] = useState<string[] | null>(null), [stand, setStand] = useState({ n: 0, r: 0 }), [frage, setFrage] = useState(false);
+  const [format, setFormat] = useState<Format>(alt?.format ?? 'quadrat'), [gitter, setGitter] = useState('kreuz'), [vor, setVor] = useState<Vorlage>(start ? 'pinsel' : 'keine'), [nr, setNr] = useState(false), [lauf, setLauf] = useState(0);
+  const [optionen, setOptionen] = useState(false), [urteil, setUrteil] = useState<string[] | null>(null), [stand, setStand] = useState({ n: alt?.s.length ?? 0, r: 0 }), [frage, setFrage] = useState(false);
   const [P, setP] = useState<Record<string, Pinselpfad> | null>(null);
   const wurzel = useRef<HTMLDivElement>(null), platz = useRef<HTMLDivElement>(null), blatt = useRef<HTMLDivElement>(null), lein = useRef<HTMLCanvasElement>(null);
-  const striche = useRef<Strich[]>([]), weg = useRef<Strich[]>([]), gesichert = useRef(0);
+  const striche = useRef<Strich[]>(alt?.s ?? []), weg = useRef<Strich[]>([]), gesichert = useRef(0);
   const g = gr[w] ?? WERKZEUG.find(x => x[0] === w)![2];
   const jetzt = useRef({ w, g, farbe, tr, ein }); jetzt.current = { w, g, farbe, tr, ein };
-  const sync = () => setStand({ n: striche.current.length, r: weg.current.length });
+  const ort = useRef({ z, format }); ort.current = { z, format };
+  const sync = () => { merkeEntwurf({ ...ort.current, s: striche.current }); setStand({ n: striche.current.length, r: weg.current.length }); };
   const neu = useCallback(() => { const c = lein.current; if (!c) return; const x = c.getContext('2d')!; x.clearRect(0, 0, c.width, c.height); maleAlle(x, striche.current, c.width); }, []);
 
   useEffect(() => { pinselVorlagen().then(setP).catch(() => {}); }, []);
@@ -50,7 +52,7 @@ export default function Schreibansicht({ start, zu }: { start: string; zu: () =>
   const vorwaerts = () => { const s = weg.current.pop(); if (s) striche.current.push(s); neu(); sync(); };
   const leeren = () => { if (!striche.current.length) return; weg.current = [...striche.current].reverse(); striche.current = []; neu(); sync(); setUrteil(null); };
   const schliesse = () => { if (striche.current.length && gesichert.current !== striche.current.length) setFrage(true); else zu(); };
-  const sichern = async () => { if (!striche.current.length) return false; try { const s = structuredClone(striche.current); await sichereWerk({ id: crypto.randomUUID?.() ?? String(Date.now() + Math.random()), datum: Date.now(), zeichen: z, notiz: '', format, striche: s, quelle: 'digital', bild: await alsPNG(s, format, 1400) }); gesichert.current = s.length; zaehle(); melde('In deinen Werken gesichert.'); return true; } catch { melde('Sichern ging nicht. Speichere das Blatt als PNG.'); return false; } };
+  const sichern = async () => { if (!striche.current.length) return false; try { const s = structuredClone(striche.current); await sichereWerk({ id: crypto.randomUUID?.() ?? String(Date.now() + Math.random()), datum: Date.now(), zeichen: z, notiz: '', format, striche: s, quelle: 'digital', bild: await alsPNG(s, format, 1400) }); gesichert.current = s.length; merkeEntwurf(null); zaehle(); melde('In deinen Werken gesichert.'); return true; } catch { melde('Sichern ging nicht. Speichere das Blatt als PNG.'); return false; } };
   const png = async () => { if (!striche.current.length) return; const ok = await speichereDatei(await alsPNG(striche.current, format, 2400), `Kakehashi ${ART['j:' + z]?.de.split(',')[0] ?? 'Blatt'} ${new Date().toISOString().slice(0, 10)}.png`.replace(/[^\wäöüÄÖÜ .-]/g, '')); melde(ok ? 'PNG gespeichert.' : 'Speichern ging nicht.'); };
   const pruefe = () => { if (S) setUrteil(pruefeZeichen(striche.current.filter(s => s.w !== 'radierer').map(s => s.p.map(p => [(p[0] - RAND) / (1 - 2 * RAND) * 109, (p[1] - RAND) / (1 - 2 * RAND) * 109] as Ort)), S)); };
   const taste = (e: React.KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? vorwaerts() : zurueck(); } else if (e.key === 'Escape') { if (optionen) setOptionen(false); else schliesse(); } };
@@ -81,9 +83,9 @@ export default function Schreibansicht({ start, zu }: { start: string; zu: () =>
       <label>Vorlage<select value={vor} onChange={e => setVor(e.target.value as Vorlage)}><option value="pinsel">Pinselschrift, wo vorhanden</option><option value="linie">Feine Linie</option><option value="keine">Keine, auswendig oder frei</option></select></label>
       <label>Blatt<select value={format} onChange={e => { if (striche.current.length) { melde('Sichere oder leere zuerst das Blatt.'); return; } setFormat(e.target.value as Format); }}><option value="quadrat">Ein grosses Feld</option><option value="vier">Vier Felder</option><option value="hanshi">Hochformat, wie Hanshi-Papier</option></select></label>
       <label>Hilfslinien<select value={gitter} onChange={e => setGitter(e.target.value)}>{GITTER.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></label>
-      <Schalter an={nr} setze={setNr}>Strichanfänge nummerieren</Schalter><Schalter an={ein.nurStift} setze={x => stelle({ nurStift: x })}>Nur Stift, Hand darf aufliegen</Schalter><Schalter an={ein.neigung} setze={x => stelle({ neigung: x })}>Stiftneigung nutzen</Schalter><Schalter an={ein.links} setze={x => stelle({ links: x })}>Linkshändig</Schalter></div>}
+      <Schalter an={nr} setze={setNr}>Strichanfänge nummerieren</Schalter><Schalter an={ein.nurStift} setze={x => stelle({ nurStift: x })}>Nur Stift, Hand darf aufliegen</Schalter><Schalter an={ein.neigung} setze={x => stelle({ neigung: x })}>Stiftneigung nutzen</Schalter><Schalter an={ein.links} setze={x => stelle({ links: x })}>Linkshändig</Schalter>{inVorschau && <button onClick={() => korrektur(`Atelier, Zeichen ${z || 'frei'}, Werkzeug ${w}, Stärke ${g.toFixed(3)}, trocken ${tr}`)}><Icon n="fahne" />Pinsel oder Stift korrigieren</button>}</div>}
     {urteil && <div className="s-urteil" role="status"><b>Einschätzung</b><ul>{urteil.map(u => <li key={u}>{u}</li>)}</ul><p className="leise">Verglichen mit der Regelschrift. Freie Kalligrafie darf abweichen.</p></div>}
-    {frage && <div className="s-urteil" role="alertdialog" aria-label="Blatt sichern?"><b>Dieses Blatt ist noch nicht gesichert.</b><div className="reihe"><button className="haupt" onClick={async () => { if (await sichern()) zu(); else setFrage(false); }}>Sichern</button><button onClick={zu}>Verwerfen</button><button onClick={() => setFrage(false)}>Weiterschreiben</button></div></div>}
+    {frage && <div className="s-urteil" role="alertdialog" aria-label="Blatt sichern?"><b>Dieses Blatt ist noch nicht gesichert.</b><div className="reihe"><button className="haupt" onClick={async () => { if (await sichern()) zu(); else setFrage(false); }}>Sichern</button><button onClick={() => { merkeEntwurf(null); zu(); }}>Verwerfen</button><button onClick={() => setFrage(false)}>Weiterschreiben</button></div></div>}
     <div className="s-fuss">{z && S && <><button onClick={() => { setLauf(lauf + 1); }}>Vormachen</button>{format === 'quadrat' && <button onClick={pruefe} disabled={!stand.n}>Prüfen</button>}</>}<button onClick={png} disabled={!stand.n}>PNG</button><button className="haupt" onClick={sichern} disabled={!stand.n}>Sichern</button></div>
   </div>;
 }
