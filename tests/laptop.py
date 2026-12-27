@@ -78,6 +78,7 @@ async def main():
     await h.clock.install(time=time.time() + 3 * 86400); await h.reload(); await h.wait_for_selector('.karte g'); await h.click('.frage button:has-text("Städte")'); await h.click('.frage button:has-text("auffrischen")'); await spiel('Auffrischen')
     await h.clock.set_system_time(time.time() + 9 * 86400); await h.reload(); await h.wait_for_selector('.karte g'); await h.click('.frage button:has-text("Städte")'); await h.click('.frage button:has-text("auffrischen")'); 
     for _ in range(12):
+      await h.wait_for_timeout(250)
       if 'ohne Hilfe' in await h.inner_text('.frage'): break
       await tipp(ST[(await h.inner_text('.frage h2')).split(' ', 1)[1]]); await h.locator('.frage button:has-text("Weiter")').click()
     gut('ohne Hilfe' in await h.inner_text('.frage'), 'Karte: später ohne Punkte'); await tipp((60, 60)); await h.wait_for_timeout(60); gut('daneben' in await h.inner_text('.frage'), 'Karte: Abstand in Kilometern'); await h.screenshot(path=O + 'k-blind.png')
