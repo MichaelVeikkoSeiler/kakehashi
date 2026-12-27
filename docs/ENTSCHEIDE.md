@@ -37,3 +37,7 @@
 - **Karte:** Städte aus Koordinaten per Mercator eingepasst: x = 19.7143 · Länge − 2437.62, y = −19.5994 · M(Breite) + 1004.99, M in Grad. Restfehler meist unter 0,3 Einheiten, rund 1,4 km. Jede Stadt liegt nachweislich in ihrer Präfektur.
 - **Klänge:** Alle in `src/kern/effekte.ts` erzeugt, keine Dateien und Lizenzen.
 - **Lexikon:** Deutsche Bedeutungen in `tools/kanji-deutsch.txt`, von Claude aus den englischen KANJIDIC-Angaben übertragen. Korrekturen dort eintragen, dann `python3 tools/lexikon.py`.
+
+## 0.4.1
+
+- **Drucken:** `drucke()` legt alle Seiten als SVG bereit und ruft den Druckdialog auf. Im Artifact ist `window.print` gesperrt, erkannt am ausbleibenden `beforeprint`. Dann wird ein PDF mit Druckaufforderung gespeichert und der Weg fürs Gerät erklärt.

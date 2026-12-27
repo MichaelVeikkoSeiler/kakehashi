@@ -144,7 +144,15 @@ export function alsSVG(s: Seite) {
     return `<path transform="translate(${n2(q.x)} ${n2(q.y)}) scale(${q.k.toFixed(4)})" d="${PINSEL[q.c as string].map(p => p[0]+p.slice(1).join(' ')).join('')}" fill="${q.f || 'none'}"${q.rand ? ` stroke="${q.rand}" stroke-width="${q.w/q.k}"` : ''}/>`;
   }).join('') + '</svg>';
 }
-export async function alsPDF(seiten: Seite[], titel: string): Promise<Blob> {
+/** Legt die Seiten für den Browserdruck bereit. Auf dem Bildschirm bleibt der Bogen unsichtbar. */
+export function legeBogen(seiten: Seite[] | null) { document.querySelector('.druckbogen')?.remove(); if (!seiten?.length) return; const d = document.createElement('div'); d.className = 'druckbogen'; d.setAttribute('aria-hidden', 'true'); d.innerHTML = seiten.map(alsSVG).join(''); document.body.append(d); }
+/** Öffnet den Druckdialog. false = dieser Rahmen lässt ihn nicht zu (so in Claude). */
+export async function drucke(seiten: Seite[]): Promise<boolean> {
+  legeBogen(seiten); await document.fonts?.ready; let ging = false; const ja = () => { ging = true; }; addEventListener('beforeprint', ja);
+  try { print(); } catch { /* gesperrt */ } for (let i = 0; i < 8 && !ging; i++) await new Promise(r => setTimeout(r, 100)); removeEventListener('beforeprint', ja); return ging;
+}
+/** auto = Das PDF bittet beim Öffnen gleich um den Druckdialog. Chrome und Acrobat tun das, die Vorschau auf dem Mac nicht. */
+export async function alsPDF(seiten: Seite[], titel: string, auto = false): Promise<Blob> {
   const { jsPDF } = await import('jspdf'); const D = new jsPDF({ unit: 'mm', format: 'a4', compress: true }); D.setProperties({title:titel}); D.setLineCap('round'); D.setLineJoin('round');
   seiten.forEach((s, i) => { if (i) { D.addPage(); D.setLineCap('round'); D.setLineJoin('round'); }
     for (const q of s.o) {
@@ -157,5 +165,6 @@ export async function alsPDF(seiten: Seite[], titel: string): Promise<Blob> {
         for (const p of PINSEL[q.c] as any[][]) p[0] === 'M' ? D.moveTo(X(p[1]),Y(p[2])) : p[0] === 'L' ? D.lineTo(X(p[1]),Y(p[2])) : p[0] === 'C' ? D.curveTo(X(p[1]),Y(p[2]),X(p[3]),Y(p[4]),X(p[5]),Y(p[6])) : D.close();
         if (q.f) { D.setFillColor(q.f); D.fill(); } else { D.setDrawColor(q.rand); D.setLineWidth(q.w); D.stroke(); } }
     } });
+  if (auto) D.autoPrint({ variant: 'non-conform' });
   return D.output('blob');
 }
