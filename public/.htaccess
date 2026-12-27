@@ -1,0 +1,9 @@
+<IfModule mod_headers.c>
+<FilesMatch "^(sw\.js|index\.html|manifest\.webmanifest)$">
+Header set Cache-Control "no-cache"
+</FilesMatch>
+Header set X-Content-Type-Options "nosniff"
+Header set Referrer-Policy "no-referrer"
+Header set X-Robots-Tag "noindex"
+</IfModule>
+AddType application/manifest+json .webmanifest
