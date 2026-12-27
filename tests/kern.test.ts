@@ -1,3 +1,5 @@
+import { LINIEN } from '../src/inhalt/linien';
+import { abstandZu, labfrage, linienAn, lkurs, naechsterHalt, type Netz } from '../src/kern/linien';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { KANJI } from '../src/inhalt/kanji';
@@ -113,3 +115,10 @@ describe('Kartenkurs', () => {
 it('Kartenabfrage bleibt bei der gewählten Ebene', () => { expect(abfrage(EBENEN.regionen.orte, 12).every(f => !f.o.xy)).toBe(true); expect(abfrage(EBENEN.staedte.orte, 12).every(f => f.o.xy)).toBe(true); for (let i = 0; i < 30; i++) for (const f of abfrage(EBENEN.mix.orte, 12)) if (f.wahl) { expect(f.wahl).toHaveLength(3); expect(f.wahl.every(o => !o.xy === !f.o.xy)).toBe(true); } });
 
 it('Rundgang zeigt jeden Ort einmal, Städte haben drei Sätze', () => { expect(new Set(rundgang('mix')).size).toBe(27); expect(rundgang('staedte')).toHaveLength(19); for (const o of S_ORTE) expect(`${o.text} ${o.mehr}`.replace(/(\d)\. /g, '$1 ').match(/\.(?= |$)/g), o.de).toHaveLength(3); });
+
+describe('Shinkansen-Linien', () => {
+  const netz = JSON.parse(readFileSync('public/data/linien.json', 'utf8')) as Netz, ton = JSON.parse(readFileSync('public/ton/ton.json', 'utf8'));
+  it('haben Bahnhöfe, passende Enden, durchgehende Strecken und Ton', () => { for (const l of LINIEN) { const { st, w } = netz[l.id]; expect(st[0][2], l.de).toBe(l.von); expect(st.at(-1)![2], l.de).toBe(l.bis); expect(w).toHaveLength(st.length - 1); st.forEach((h, i) => { expect(ton[h[0]], h[0]).toBeTruthy(); if (i) expect(abstandZu([h[3], h[4]], w[i - 1])).toBeLessThan(.2); if (i < w.length) expect(abstandZu([h[3], h[4]], w[i])).toBeLessThan(.2); }); expect(ton[l.j], l.j).toBeTruthy(); } });
+  it('fragen eindeutig mit genau drei Antworten', () => { for (let i = 0; i < 40; i++) for (const f of [...labfrage(netz), ...lkurs(netz, LINIEN.slice(5))]) { if (f.wahl) { expect(new Set(f.wahl).size).toBe(3); expect(f.wahl).toContain(f.l); } if (f.art === 'ziel') expect(linienAn(netz, f.halt![0])).toEqual([f.l]); } for (const l of LINIEN) { const st = netz[l.id].st; for (let i = 0; i < st.length - 1; i++) { const h = naechsterHalt(st, i); expect(new Set(h).size).toBe(3); expect(h).toContain(st[i + 1]); expect(h).not.toContain(st[i]); } } });
+  it('Fortschritt übersteht den Abgleich', () => { const s = leer(); s.orte['l:tokaido'] = { b: 1, d: '2026-01-01', ok: 1, no: 0, t: 3 }; expect(fuege(zerlege(s))!.orte).toEqual(s.orte); });
+});

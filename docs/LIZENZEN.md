@@ -11,3 +11,5 @@
 | Schriften | Klee One, Spectral, Hanken Grotesk | SIL OFL 1.1 |
 
 Die Namensnennung steht in der App unter «Japan», ganz unten.
+
+| `linien.json` | Bahnhöfe und Streckenverlauf aus github.com/Seo-4d696b75/station_database, vereinfacht und eingepasst | CC BY-SA 4.0 |

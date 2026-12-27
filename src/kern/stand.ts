@@ -45,7 +45,7 @@ export function lies(x: unknown): Stand | null {
   if (istObj(x.eigene)) for (const [id, w] of Object.entries(x.eigene)) if (/^w:./.test(id) && istObj(w)) s.eigene[id] = { l: String(w.l ?? ''), k: String(w.k ?? ''), de: String(w.de ?? ''), t: zahl(w.t, 0, 1e14, 0), ...(w.weg ? { weg: true } : {}) };
   for (const f of ['kurse', 'wegWerke'] as const) if (istObj(x[f])) for (const [k, n] of Object.entries(x[f])) s[f][k] = zahl(n, 0, 1e14, 0);
   if (istObj(x.themen)) for (const [id, v] of Object.entries(x.themen)) { const h = pruefeThema(id, v); if (h) s.themen[id] = h; }
-  if (istObj(x.orte)) for (const [id, v] of Object.entries(x.orte)) { const n = lernstand(v); if (n && /^[rs]:[a-z]+$/.test(id)) s.orte[id] = n; }
+  if (istObj(x.orte)) for (const [id, v] of Object.entries(x.orte)) { const n = lernstand(v); if (n && /^[rsl]:[a-z]+$/.test(id)) s.orte[id] = n; }
   if (!niwa && istObj(x.ein)) { const e = x.ein; s.ein = { ...EIN, ...Object.fromEntries(Object.entries(e).filter(([k, v]) => k in EIN && typeof v === typeof (EIN as any)[k])) } as Einstellungen; }
   if (!['referenz', 'claude', 'geraet'].includes(s.ein.stimme)) s.ein.stimme = 'referenz';
   if (!['aus', 'leise', 'normal'].includes(s.ein.klaenge)) s.ein.klaenge = 'leise';

@@ -2,7 +2,7 @@ import { ORTE, type Ort } from '../inhalt/orte';
 import { mische, tag } from './lernsystem';
 import type { Stand } from './typen';
 /** zeig = kennenlernen, wo = antippen, blind = antippen ohne Punkte, was = benennen */
-export interface Frage { art: 'zeig' | 'wo' | 'blind' | 'was'; o: Ort; wahl?: Ort[]; nochmals?: boolean }
+export interface Frage { art: 'zeig' | 'wo' | 'blind' | 'was'; o: Ort; wahl?: Ort[]; nochmals?: number }
 export const drei = (o: Ort, aus: Ort[]) => mische([o, ...mische(aus.filter(x => x.id !== o.id)).slice(0, 2)]);
 /** Immer vier Orte zeigen und gleich abfragen, am Schluss alle gemischt. */
 export function kurs(orte: Ort[]): Frage[] {

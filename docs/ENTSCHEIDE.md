@@ -41,3 +41,9 @@
 ## 0.4.1
 
 - **Drucken:** `drucke()` legt alle Seiten als SVG bereit und ruft den Druckdialog auf. Im Artifact ist `window.print` gesperrt, erkannt am ausbleibenden `beforeprint`. Dann wird ein PDF mit Druckaufforderung gespeichert und der Weg fürs Gerät erklärt.
+
+## 0.5.0
+
+- **Shinkansen-Linien:** `tools/linien.py` liest Bahnhöfe und Verlauf aus station_database und passt sie mit derselben Projektion ein wie die Städte. Geteilte Abschnitte (Tokio bis Ōmiya, Tokio bis Takasaki) gehören zur Tōhoku- und Jōetsu-Linie und sind bei den anderen gepunktet. Fragen nach einem Bahnhof nehmen nur solche, an denen genau eine Linie hält.
+- **Wiederholung:** Eine falsch beantwortete Kartenfrage kommt höchstens zweimal wieder.
+- `src/ui/Kartenrahmen.tsx` trägt Zoom und Verschieben für beide Karten.

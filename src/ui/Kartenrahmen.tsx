@@ -1,0 +1,11 @@
+import { useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+/** Rahmen mit Zoom für alle Karten. Vergrössert lässt sich die Karte verschieben, ziel rückt dabei in die Mitte.
+    children bekommt den Zoom und die Grösse eines Bildschirmpunkts in Karteneinheiten. */
+export function Kartenrahmen({ sicht, aspekt, ziel, klasse = '', name = 'Karte von Japan', onKlick, children }: { sicht: string; aspekt: number; ziel?: [number, number]; klasse?: string; name?: string; onKlick?: (p: [number, number], e: MouseEvent<SVGSVGElement>, px: number) => void; children: (z: number, px: number) => ReactNode }) {
+  const [z, setZ] = useState(1), [b, setB] = useState(400), roll = useRef<HTMLDivElement>(null), mitte = useRef<[number, number]>([.5, .5]), v = sicht.split(' ').map(Number), px = v[2] / b / z;
+  const zoome = (n: number) => { const e = roll.current; if (e) mitte.current = [(e.scrollLeft + e.clientWidth / 2) / e.scrollWidth, (e.scrollTop + e.clientHeight / 2) / e.scrollHeight]; setZ(n); };
+  useLayoutEffect(() => { const e = roll.current!, r = new ResizeObserver(() => setB(e.clientWidth || 400)); r.observe(e); setB(e.clientWidth || 400); return () => r.disconnect(); }, []);
+  useLayoutEffect(() => { const e = roll.current; if (!e || z === 1) return; const m = ziel ? [(ziel[0] - v[0]) / v[2], (ziel[1] - v[1]) / v[3]] : mitte.current; e.scrollTo(m[0] * e.scrollWidth - e.clientWidth / 2, m[1] * e.scrollHeight - e.clientHeight / 2); }, [z, ziel?.[0], ziel?.[1], sicht]);
+  const klick = (e: MouseEvent<SVGSVGElement>) => { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(e.currentTarget.getScreenCTM()!.inverse()); onKlick?.([p.x, p.y], e, px); };
+  return <div className="kartenrahmen" style={{ '--a': aspekt } as React.CSSProperties}><div className="roller" ref={roll}><svg style={{ width: z * 100 + '%', height: z * 100 + '%' }} className={'karte ' + klasse} viewBox={sicht} aria-label={name} onClick={klick}>{children(z, px)}</svg></div><div className="zoom"><button type="button" onClick={() => zoome(Math.min(4, z * 1.5))} disabled={z >= 4} aria-label="Karte vergrössern">+</button><button type="button" onClick={() => zoome(z / 1.5 < 1.05 ? 1 : z / 1.5)} disabled={z === 1} aria-label="Karte verkleinern">−</button></div></div>;
+}
