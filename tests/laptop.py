@@ -71,6 +71,7 @@ async def main():
       gut(await h.locator('.frage h2:has-text("richtig")').count() == 1, f'Karte: {name} bis zum Schluss'); await h.click('text=Zur Übersicht')
     await h.click('[aria-label^="Acht Regionen"]'); await spiel('Regionen')
     await h.click('.frage button:has-text("Städte")'); gut(await h.locator('.lernschritte li').count() == 3, 'Karte: nur Städte gewählt')
+    b0 = await h.evaluate("document.querySelector('.karte').getBoundingClientRect().width"); await h.click('[aria-label="Karte vergrössern"]'); await h.click('[aria-label="Karte vergrössern"]'); await h.wait_for_timeout(100); b1 = await h.evaluate("document.querySelector('.karte').getBoundingClientRect().width"); gut(b1 > b0 * 2.2 and await h.evaluate('document.documentElement.scrollWidth') <= 412, 'Karte: Zoom'); await h.screenshot(path=O + 'k-zoom.png'); await h.click('[aria-label="Karte verkleinern"]'); await h.click('[aria-label="Karte verkleinern"]')
     await h.click('text=Alle ansehen'); namen = set()
     for i in range(19): namen.add(await h.inner_text('.frage h2')); (i == 8) and await h.screenshot(path=O + 'k-tour.png'); await h.click('.frage button:has-text("Weiter")')
     gut(len(namen) == 19 and await h.locator('text=Alle 19 Orte angesehen').count() == 1, 'Karte: Rundgang durch alle 19 Städte'); await h.click('text=Zur Übersicht')
@@ -87,7 +88,7 @@ async def main():
       await h.wait_for_timeout(250)
       if 'ohne Hilfe' in await h.inner_text('.frage'): break
       await tipp(ST[(await h.inner_text('.frage h2')).split(' ', 1)[1]]); await h.locator('.frage button:has-text("Weiter")').click()
-    gut('ohne Hilfe' in await h.inner_text('.frage'), 'Karte: später ohne Punkte'); await tipp((60, 60)); await h.wait_for_timeout(60); gut('daneben' in await h.inner_text('.frage'), 'Karte: Abstand in Kilometern'); await h.screenshot(path=O + 'k-blind.png')
+    gut('ohne Hilfe' in await h.inner_text('.frage'), 'Karte: später ohne Punkte'); await tipp((200, 60)); await h.wait_for_timeout(60); gut('daneben' in await h.inner_text('.frage'), 'Karte: Abstand in Kilometern'); await h.screenshot(path=O + 'k-blind.png')
     await b.close()
 try: asyncio.run(main())
 finally: SRV.terminate()
