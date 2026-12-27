@@ -6,6 +6,7 @@
 - Schrift: Kana mit Herkunft, rund 100 erklärte Kanji, Lexikon mit allen 2136 Jōyō-Kanji
 - Kreativatelier: Schreiben, Scannen, Werke mit Vergleich und Untersuchung, Shodō-Kurs
 - Japan: Kultur, 15 Epochen, Eisenbahn, Karte
+- Papier: Übungsblätter, Lernkarten, Registerblätter, Kontrollblatt und Schreibjahr
 - Freiwilliger Server: Abgleich und Gespräche mit Claude
 
 ## Auf echten Geräten zu prüfen

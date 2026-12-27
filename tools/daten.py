@@ -4,7 +4,7 @@ from fontTools.ttLib import TTFont
 from fontTools.pens.recordingPen import DecomposingRecordingPen
 B='/home/claude/'; ZIEL=B+'kakehashi/'
 txt=''.join(open(f).read() for f in sorted(glob.glob(ZIEL+'src/inhalt/*.ts')))
-chars=set(c for c in txt if '\u3041'<=c<='\u30fe' or '\u4e00'<=c<='\u9fff')|set('ぁぃぅぇぉゃゅょっァィゥェォャュョッーヴ々。、')
+chars=set(c for c in txt if '\u3041'<=c<='\u30fe' or '\u4e00'<=c<='\u9fff')|set('ぁぃぅぇぉゃゅょっァィゥェォャュョッーヴ々。、言葉目次白紙漢')
 num=re.compile(r'[MmCcSsLlZz]|-?(?:\d+\.\d*|\.\d+|\d+)')
 def stroke(d):
     t=num.findall(d);i=0;x=y=0;out=[];cmd=None;pc=None

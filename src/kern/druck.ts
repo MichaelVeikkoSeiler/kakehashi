@@ -17,6 +17,7 @@ export class Seite {
   o: Befehl[] = [];
   linie(x1: number,y1: number,x2: number,y2: number,f='#d2cec6',w=.15,dash?: number[]) { this.o.push({a:'l',x1,y1,x2,y2,f,w,dash}); }
   kasten(x: number,y: number,b: number,h: number,f='#a19c93',w=.2,dash?: number[]) { this.o.push({a:'r',x,y,b,h,f,w,dash}); }
+  flaeche(x: number,y: number,b: number,h: number,f: string) { this.o.push({ a: 'f', x, y, b, h, f }); }
   text(t: string,x: number,y: number,pt=9,f='#444',al: 'left' | 'center' | 'right'='left',fett=false) { this.o.push({a:'t',t,x,y,pt,f,al,fett}); }
   zeichen(c: string,x: number,y: number,g: number,{f='#111',w=3,bis=99,nr=false}: { f?: string; w?: number; bis?: number; nr?: boolean }={}) {
     const S = STR[c]; if (!S) return;
@@ -104,12 +105,39 @@ export function blattManuskript(text: string, o: Optionen) { /* Genkō yōshi: s
   return seiten;
 }
 
+/* ---------- Ordner: Registerblätter, Kontrollblatt, Jahresblatt. Links bleiben 20 mm frei zum Lochen. ---------- */
+const TINTE = '#1b1917', KARMIN = '#a3142d', LINKS = 20, RECHTS = 190;
+export interface Register { z: string; t: string; info: string; liste: string[]; spalten?: string[] }
+/** Reiter am rechten Rand, von Blatt zu Blatt tiefer. Dazu eine Liste zum Abhaken mit Platz für Daten. */
+export function blattRegister(rs: Register[]) {
+  return rs.map((r, i) => { const s = new Seite(), h = 40, y = 18 + i * 44;
+    s.flaeche(196, y, 14, h, KARMIN); [...r.z].forEach((c, k) => s.zeichen(c, 198.5, y + h / 2 - r.z.length * 4.5 + k * 9, 9, { f: '#ffffff', w: 6 }));
+    s.zeichen([...r.z][0], LINKS - 2, 20, 46, { f: TINTE, w: 5 }); s.text(`${i + 1}  ${r.t}`, 72, 42, 26, TINTE, 'left', true); s.text(r.info, 72, 52, 10.5, '#625d56');
+    const sa = r.spalten ?? ['Erstes Blatt', 'Bestes Blatt'], zwei = r.liste.length > 24, sp = zwei ? 2 : 1, b = zwei ? 82 : RECHTS - LINKS, je = Math.ceil(r.liste.length / sp), zh = Math.min(8.4, 192 / Math.max(je, 1)), y0 = 86;
+    for (let k = 0; k < sp; k++) { const x = LINKS + k * (b + 6); sa.forEach((t, n) => s.text(t, x + b - 12 - (sa.length - 1 - n) * 24, y0 - 3, 8, '#625d56', 'center')); s.linie(x, y0, x + b, y0, TINTE, .3); }
+    r.liste.forEach((t, k) => { const x = LINKS + Math.floor(k / je) * (b + 6), yy = y0 + (k % je + 1) * zh; s.kasten(x, yy - zh / 2 - 2, 4, 4, '#8d877e', .25); s.text(t, x + 7, yy - zh / 2 + 1.3, zwei ? 8.5 : 10.5, TINTE); sa.forEach((_, n) => s.linie(x + b - 23 - n * 24, yy - 1.4, x + b - 2 - n * 24, yy - 1.4, '#8d877e')); });
+    return s; });
+}
+/** Einmal im Monat dieselben Zeichen aus dem Kopf schreiben. Die Vorlage ist klein und lässt sich nach hinten falten. */
+export function blattKontrolle(cs: string[], gitter: string) {
+  const s = new Seite(), g = 42; cs = cs.slice(0, 4); s.text('Kontrollblatt', LINKS, 22, 20, TINTE, 'left', true); s.text('Datum', 140, 22, 9, '#625d56'); s.linie(152, 22.6, RECHTS, 22.6, '#8d877e');
+  s.text('Schau die kleine Vorlage kurz an. Decke sie zu und schreibe jedes Zeichen dreimal aus dem Kopf.', LINKS, 30, 9.5, '#625d56');
+  cs.forEach((c, i) => { const y = 38 + i * (g + 6); s.zeichen(c, LINKS, y + 8, 22, { w: 3.6 }); for (let k = 0; k < 3; k++) s.zelle(RECHTS - (3 - k) * (g + 3) + 3, y, g, gitter); });
+  const y = 38 + cs.length * (g + 6) + 6; s.text('Das ist gelungen', LINKS, y, 10, TINTE, 'left', true); s.text('Darauf achte ich im nächsten Monat', 109, y, 10, TINTE, 'left', true); for (let k = 1; k <= 3; k++) { s.linie(LINKS, y + k * 9, 101, y + k * 9, '#c3bcb0'); s.linie(109, y + k * 9, RECHTS, y + k * 9, '#c3bcb0'); } return [s];
+}
+/** Zwölf Monate auf einem Blatt: pro Monat jedes Zeichen einmal. */
+export function blattJahr(cs: string[], gitter: string) {
+  const s = new Seite(); cs = cs.slice(0, 4); const M = ['Jan.', 'Feb.', 'März', 'April', 'Mai', 'Juni', 'Juli', 'Aug.', 'Sept.', 'Okt.', 'Nov.', 'Dez.'], g = Math.min(19, 160 / (cs.length * 2)); s.text('Mein Schreibjahr', LINKS, 22, 20, TINTE, 'left', true); s.text('Jahr', 152, 22, 9, '#625d56'); s.linie(161, 22.6, RECHTS, 22.6, '#8d877e'); s.text('Jeden Monat ein Mal, ohne Radieren. Im Dezember siehst du, was sich verändert hat.', LINKS, 30, 9.5, '#625d56');
+  for (let h = 0; h < 2; h++) { const x0 = LINKS + h * 90; cs.forEach((c, i) => s.zeichen(c, x0 + i * (g + .6) + g * .2, 37, g * .6, { w: 4, f: KARMIN })); for (let m = 0; m < 6; m++) { const y = 56 + m * 38; s.text(M[h * 6 + m], x0, y - 2, 10, TINTE, 'left', true); s.linie(x0 + 14, y - 1.6, x0 + 40, y - 1.6, '#c3bcb0'); cs.forEach((_, i) => s.zelle(x0 + i * (g + .6), y, g, gitter)); } } return [s];
+}
+
 /* Ausgabe */
 const n2 = (v: number) => +v.toFixed(2);
 export function alsSVG(s: Seite) {
   return `<svg viewBox="0 0 210 297" class="a4" role="img" aria-label="Vorschau A4">` + s.o.map(q => {
     const d = q.dash ? ` stroke-dasharray="${q.dash}"` : '';
     if (q.a === 'l') return `<path d="M${n2(q.x1)} ${n2(q.y1)}L${n2(q.x2)} ${n2(q.y2)}" stroke="${q.f}" stroke-width="${q.w}"${d}/>`;
+    if (q.a === 'f') return `<rect x="${n2(q.x)}" y="${n2(q.y)}" width="${n2(q.b)}" height="${n2(q.h)}" fill="${q.f}"/>`;
     if (q.a === 'r') return `<rect x="${n2(q.x)}" y="${n2(q.y)}" width="${n2(q.b)}" height="${n2(q.h)}" fill="none" stroke="${q.f}" stroke-width="${q.w}"${d}/>`;
     if (q.a === 't') return `<text x="${n2(q.x)}" y="${n2(q.y)}" font-size="${n2(q.pt*.3528)}" fill="${q.f}" text-anchor="${({ left: 'start', center: 'middle', right: 'end' } as Record<string, string>)[q.al]}"${q.fett ? ' font-weight="700"' : ''}>${esc(q.t)}</text>`;
     if (q.a === 'z') return `<path transform="translate(${n2(q.x)} ${n2(q.y)}) scale(${q.k.toFixed(4)})" d="${(q.s as Pfad[]).map(pfad).join('')}" fill="none" stroke="${q.f}" stroke-width="${q.w}" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -121,6 +149,7 @@ export async function alsPDF(seiten: Seite[], titel: string): Promise<Blob> {
   seiten.forEach((s, i) => { if (i) { D.addPage(); D.setLineCap('round'); D.setLineJoin('round'); }
     for (const q of s.o) {
       if (q.a === 'l' || q.a === 'r') { D.setDrawColor(q.f); D.setLineWidth(q.w); D.setLineDashPattern(q.dash || [], 0); q.a === 'l' ? D.line(q.x1,q.y1,q.x2,q.y2) : D.rect(q.x,q.y,q.b,q.h); }
+      else if (q.a === 'f') { D.setFillColor(q.f); D.rect(q.x, q.y, q.b, q.h, 'F'); }
       else if (q.a === 't') { D.setTextColor(q.f); D.setFontSize(q.pt); D.setFont('helvetica', q.fett ? 'bold' : 'normal'); D.text(q.t.replace(/[–—]/g,'-'), q.x, q.y, {align:q.al}); }
       else if (q.a === 'z') { D.setDrawColor(q.f); D.setLineWidth(q.w*q.k); D.setLineDashPattern([], 0); const X = (v: number) => q.x+v*q.k, Y = (v: number) => q.y+v*q.k;
         for (const t of q.s) { D.moveTo(X(t[0]),Y(t[1])); for (let j = 2; j < t.length; j += 6) D.curveTo(X(t[j]),Y(t[j+1]),X(t[j+2]),Y(t[j+3]),X(t[j+4]),Y(t[j+5])); D.stroke(); } }
