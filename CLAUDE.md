@@ -6,3 +6,5 @@
 - Keine Strichfolgen, Lesungen oder Etymologien erfinden. Quelle in `docs/LIZENZEN.md` eintragen.
 - Keine funktionslosen Platzhalter.
 - Vor jedem Commit `npm test` und `npm run build`.
+
+Weitere Tests: `python3 tests/laptop.py` (Laptop ohne Stift, Kartenkurs, Themen, Archiv, Klänge).

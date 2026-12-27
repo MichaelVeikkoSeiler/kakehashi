@@ -13,7 +13,8 @@ export const fest = (x: unknown): string => JSON.stringify(x, (_, v) => v && typ
 export function zerlege(s: Stand): Record<string, string> {
   const k: Stand['karten'][] = Array.from({ length: TEILE }, () => ({})); for (const [id, v] of Object.entries(s.karten)) k[fach(id)][id] = v;
   const { nurStift: _a, links: _b, thema: _c, ...ein } = s.ein; void _a; void _b; void _c;
-  return { ...Object.fromEntries(k.map((karten, i) => ['stand-' + i, fest({ version: 1, karten })])), 'stand-rest': fest({ version: 1, karten: {}, tage: s.tage, eigene: s.eigene, kurse: s.kurse, wegWerke: s.wegWerke, ein }) };
+  const themen = Object.fromEntries(Object.values(s.themen).map(t => ['stand-' + t.id, fest({ version: 1, karten: {}, themen: { [t.id]: t } })]));
+  return { ...themen, ...Object.fromEntries(k.map((karten, i) => ['stand-' + i, fest({ version: 1, karten })])), 'stand-rest': fest({ version: 1, karten: {}, tage: s.tage, eigene: s.eigene, kurse: s.kurse, wegWerke: s.wegWerke, orte: s.orte, ein }) };
 }
 export function fuege(t: Record<string, string>): Stand | null { let s: Stand | null = null; for (const j of Object.values(t)) { let x: Stand | null = null; try { x = lies(JSON.parse(j)); } catch { /* übergehen */ } if (x) s = vereine(s ?? leer(), x); } return s; }
 

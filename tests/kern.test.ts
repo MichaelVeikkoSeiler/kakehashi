@@ -13,6 +13,10 @@ import { SHODO } from '../src/inhalt/shodo';
 import { QUELLEN } from '../src/inhalt/quellen';
 import { HERKUNFT } from '../src/inhalt/herkunft';
 import { entzerre, findeEcken, maske, optimiere, REGLER, vergleiche, type Bild, type Ecken } from '../src/kern/bild';
+import { EBENEN, ORTE, S_ORTE, SCHRITTE } from '../src/inhalt/orte';
+import { abfrage, auffrischen, faelligeOrte, kurs } from '../src/kern/orte';
+import { archiv, liesThema, offene } from '../src/kern/themen';
+import { lektion } from '../src/kern/aufgaben';
 import { fuege, zerlege } from '../src/kern/konto';
 import { zip } from '../src/kern/zip';
 import { moren } from '../src/kern/umschrift';
@@ -92,3 +96,18 @@ describe('Konto', () => {
   it('zerlegt und fügt den Stand verlustfrei, auch gross', () => { const s = leer(); for (const a of alle()) s.karten[a.id] = { lesen: l(3, 1798407427000), verstehen: l(2, 1798407427001), schreiben: l(1, 1798407427002) }; s.tage['2026-12-27'] = 4; s.kurse.x = 5; const t = zerlege(s); for (const j of Object.values(t)) expect(new Blob([j]).size).toBeLessThan(100000); const f = fuege(t)!; expect(f.karten).toEqual(s.karten); expect(f.tage).toEqual(s.tage); expect(f.kurse).toEqual(s.kurse); });
   it('kommt auf zwei Geräten zum selben Text, egal in welcher Reihenfolge', () => { const a = leer(), b = leer(); a.karten = { 'k:い': { lesen: l(1, 7) }, 'k:あ': { lesen: l(2, 7) } }; b.karten = { 'k:あ': { lesen: l(3, 7) }, 'k:う': { lesen: l(1, 2) } }; a.ein.nurStift = true; b.ein.links = true; expect(zerlege(vereine(a, b))).toEqual(zerlege(vereine(b, a))); });
 });
+
+describe('Neue Themen', () => {
+  const roh = { titel: 'Moosgärten', kanji: '苔', absaetze: ['Ein Absatz mit ß und <b>x</b>.', 'Zwei.', 'Drei.'], tipp: 'Leise gehen.', fragen: [1, 2, 3].map(n => ({ frage: 'F' + n, richtig: 'a', falsch: ['b', 'c'] })), quellen: [{ titel: 'Museum', url: 'https://example.org/a' }, { titel: 'Böse', url: 'javascript:alert(1)' }] };
+  it('werden geprüft übernommen, ohne Eszett und nur mit echten Quellen', () => { const h = liesThema(roh, 'kultur', 'n-abc', 5)!; expect(h.p[0]).toContain('ss und'); expect(h.links).toHaveLength(1); expect(h.q[0]).toEqual(['F1', 'a', 'b', 'c']); expect(liesThema({ ...roh, quellen: [] }, 'kultur', 'n-a', 5)).toBeNull(); expect(liesThema({ ...roh, fragen: roh.fragen.slice(1) }, 'kultur', 'n-a', 5)).toBeNull(); expect(liesThema(null, 'kultur', 'n-a', 5)).toBeNull(); });
+  it('wandern nach dem Abschluss ins Archiv und überstehen den Abgleich', () => { const s = leer(); s.themen['n-abc'] = liesThema(roh, 'bahn', 'n-abc', 5)!; expect(offene(s, 'bahn')[0].id).toBe('n-abc'); s.kurse['n-abc'] = 9; expect(offene(s, 'bahn').some(a => a.id === 'n-abc')).toBe(false); expect(archiv(s)[0].a.t).toBe('Moosgärten'); expect(fuege(zerlege(s))!.themen).toEqual(s.themen); const w = leer(); w.themen['n-abc'] = { ...s.themen['n-abc'], weg: true }; expect(archiv(vereine(s, w))).toHaveLength(0); expect(archiv(vereine(w, s))).toHaveLength(0); });
+});
+describe('Gerät ohne Stift', () => { it('bekommt keine Strichübungen, Wörter bleiben vollständig', () => { const k = alle().filter(a => a.typ === 'kana').slice(0, 5), w = alle().filter(a => a.typ === 'wort').slice(0, 5); expect(lektion(k, leer(), false).some(a => a.art === 'nach' || a.art === 'aus')).toBe(false); expect(lektion(k, leer(), false).filter(a => a.art === 'schau')).toHaveLength(5); expect(lektion(k, leer(), true).filter(a => a.art === 'aus')).toHaveLength(5); expect(lektion(w, leer(), false).some(a => a.art === 'tippen')).toBe(true); }); });
+it('Strichprüfung akzeptiert gewöhnliche Handschrift', () => { let sd = 3; const z = () => (sd = (sd * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff - .5; let n = 0, ok = 0; for (const c of 'あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをんアイウエオカキクケコ山川木永') STR[c].forEach((s, i) => { for (let r = 0; r < 6; r++) { const p = punkte(s, 80), a = z() * 7, b = z() * 7, f = 1 + z() * .16, h = z() * 6, m = p[40]; n++; if (pruefeStrich(p.slice(2, 77).map(([x, y], k) => [m[0] + (x - m[0]) * f + a + Math.sin(k / 12 + h) * 2 + z(), m[1] + (y - m[1]) * f + b + Math.cos(k / 12 + h) * 2 + z()] as [number, number]), STR[c], i).ok) ok++; } }); expect(ok / n).toBeGreaterThan(.97); });
+
+describe('Kartenkurs', () => {
+  it('zeigt jeden Ort, bevor er gefragt wird, und bietet genau drei Antworten', () => { for (const x of SCHRITTE) { const f = kurs(x.orte), da = new Set<string>(); for (const q of f) { if (q.art === 'zeig') da.add(q.o.id); else expect(da.has(q.o.id)).toBe(true); if (q.art === 'was') { expect(new Set(q.wahl!.map(o => o.id)).size).toBe(3); expect(q.wahl).toContain(q.o); } } expect(da.size).toBe(x.orte.length); } expect(Object.keys(ORTE)).toHaveLength(27); expect(new Set(SCHRITTE.flatMap(x => x.orte)).size).toBe(27); });
+  it('merkt sich Orte über den Abgleich und fragt später ohne Punkte', () => { const s = leer(), id = S_ORTE[0].id; s.orte[id] = { b: 2, d: '2026-01-01', ok: 2, no: 0, t: 7 }; expect(fuege(zerlege(s))!.orte).toEqual(s.orte); expect(vereine(leer(), s).orte).toEqual(s.orte); expect(auffrischen(s, faelligeOrte(s))[0].art).toBe('blind'); });
+});
+
+it('Kartenabfrage bleibt bei der gewählten Ebene', () => { expect(abfrage(EBENEN.regionen.orte, 12).every(f => !f.o.xy)).toBe(true); expect(abfrage(EBENEN.staedte.orte, 12).every(f => f.o.xy)).toBe(true); for (let i = 0; i < 30; i++) for (const f of abfrage(EBENEN.mix.orte, 12)) if (f.wahl) { expect(f.wahl).toHaveLength(3); expect(f.wahl.every(o => !o.xy === !f.o.xy)).toBe(true); } });

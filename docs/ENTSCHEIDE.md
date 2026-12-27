@@ -27,3 +27,13 @@
 **Claude ist der Hauptort, Cyon bleibt möglich.** Die App läuft unter einer festen Claude-Adresse. `kern/konto.ts` gleicht Lernstand und Werke über das Claude-Konto ab. Acht Teildokumente halten jedes unter der Grenze von 256 KB, Bilder liegen als eigene Dateien. Auf eigenem Hosting greift stattdessen `kern/server.ts`.
 
 **Korrekturen kommen aus der App.** Jede Meldung liegt in der Sammlung `korrekturen` mit Ort, Gerät und Zusammenhang. Status: `offen`, `frage`, `erledigt`. Nach dem Umsetzen `status` und `antwort` eintragen.
+
+## 0.4.0
+
+- **Zeichnen je Gerät:** `src/kern/geraet.ts` erkennt Maus oder Trackpad als Hauptzeiger und blendet Strichübungen, Atelier-Schreiben und Kamera aus. iPads zählen immer als Schreibgerät. Die Wahl von Hand gilt nur lokal. Am Laptop gelernte Zeichen werden zum Schreiben vorgemerkt.
+- **Strichprüfung:** Vergleicht geglättete Linien mit Dynamic Time Warping statt Punkt für Punkt. `npx vite-node tools/hand.ts` misst mit simulierter Handschrift.
+- **Stimmen:** Referenzspur (Open JTalk), Claude-Stimme (nur im Artifact, online), Gerätestimme. `tools/ton_elevenlabs.py` kann die Referenzspuren ersetzen, der Schlüssel bleibt in der Umgebung.
+- **Neue Themen:** Claude schreibt sie nur mit Websuche, ohne Quellen werden sie verworfen. Abschluss = `kurse[id]`, das Archiv leitet sich daraus ab. Gelöschte Themen bleiben als `weg` erhalten, damit der Abgleich sie nicht zurückbringt.
+- **Karte:** Städte aus Koordinaten per Mercator eingepasst: x = 19.7143 · Länge − 2437.62, y = −19.5994 · M(Breite) + 1004.99, M in Grad. Restfehler meist unter 0,3 Einheiten, rund 1,4 km. Jede Stadt liegt nachweislich in ihrer Präfektur.
+- **Klänge:** Alle in `src/kern/effekte.ts` erzeugt, keine Dateien und Lizenzen.
+- **Lexikon:** Deutsche Bedeutungen in `tools/kanji-deutsch.txt`, von Claude aus den englischen KANJIDIC-Angaben übertragen. Korrekturen dort eintragen, dann `python3 tools/lexikon.py`.

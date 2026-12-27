@@ -2,3 +2,6 @@ node_modules
 dist
 .DS_Store
 __pycache__
+ton-cache
+probe-*.mp3
+.env

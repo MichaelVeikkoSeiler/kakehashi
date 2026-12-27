@@ -1,3 +1,4 @@
+import { effekt, stelleGarten, useGarten } from '../kern/effekte';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { inVorschau, sag, tonhoehe } from '../kern/plattform';
 import { moren } from '../kern/umschrift';
@@ -34,8 +35,11 @@ export const Balken = ({ w, t }: { w: number; t: string }) => <div className="ba
 /** Öffnet die Korrekturmeldung, von jeder Stelle der App aus. */
 export const korrektur = (zusammenhang: string) => dispatchEvent(new CustomEvent('korrektur', { detail: zusammenhang }));
 export function Blatt({ kopf, zu, children, name, ohneFahne }: { kopf: ReactNode; zu: () => void; children: ReactNode; name: string; ohneFahne?: boolean }) {
-  const r = useRef<HTMLDialogElement>(null); useEffect(() => { const d = r.current!; if (!d.open) d.showModal(); return () => d.close(); }, []);
+  const r = useRef<HTMLDialogElement>(null); useEffect(() => { const d = r.current!; if (!d.open) { d.showModal(); effekt('blatt'); } return () => d.close(); }, []);
   return <dialog ref={r} aria-label={name} onCancel={e => { e.preventDefault(); zu(); }}><div className="d-kopf">{kopf}{inVorschau && !ohneFahne && <button type="button" className="icon" onClick={() => korrektur(`${name}: ${r.current?.querySelector('.d-body')?.textContent?.slice(0, 300) ?? ''}`)} aria-label="Korrektur melden"><Icon n="fahne" /></button>}<button type="button" className="icon" onClick={zu} aria-label="Schliessen"><Icon n="zu" /></button></div><div className="d-body">{children}</div></dialog>;
 }
 export type Auswahl = [string, string | [string, string][]][];
 export const Waehler = ({ opt, ...p }: { opt: Auswahl } & React.SelectHTMLAttributes<HTMLSelectElement>) => <select {...p}>{opt.map(([k, t]) => Array.isArray(t) ? <optgroup key={k} label={k}>{t.map(([a, b]) => <option key={a} value={a}>{b}</option>)}</optgroup> : <option key={k} value={k}>{t}</option>)}</select>;
+
+/** Schaltet den leisen Gartenklang im Hintergrund. */
+export function Gartenklang() { const an = useGarten(); return <button type="button" aria-pressed={an} onClick={() => stelleGarten(!an)}><Icon n="ton" />Gartenklang</button>; }

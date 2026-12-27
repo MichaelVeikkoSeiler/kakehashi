@@ -6,7 +6,7 @@ import type { Karte, Koennen, Stand } from './typen';
 export interface Moeglichkeit { t: string; ja: boolean; ok: boolean }
 /** frei = ohne Auswahl beantwortet, zählt als starker Beweis. ohneWertung = Übung ohne Einfluss auf den Lernstand. */
 export type Aufgabe = { schluessel: string; a?: Karte; f?: Koennen; ohneWertung?: boolean; zweit?: number } & (
-  | { art: 'neu' } | { art: 'nach' } | { art: 'aus' }
+  | { art: 'neu' } | { art: 'nach' } | { art: 'schau' } | { art: 'aus' }
   | { art: 'wahl'; frage: 'lesen' | 'finden' | 'hoeren' | 'kultur'; text?: string; opt: Moeglichkeit[] }
   | { art: 'tippen'; frage: 'lesen' | 'hoeren' | 'deutsch' }
   | { art: 'karte'; von: 'ja' | 'de' });
@@ -27,11 +27,13 @@ export function pruefe(a: Karte, f: Koennen, fach: number): Aufgabe {
   if (a.typ === 'kana') return { ...b, art: 'tippen', frage: f === 'lesen' ? 'lesen' : 'hoeren' };
   return f === 'verstehen' && a.typ === 'wort' && Math.random() < .5 ? { ...b, art: 'tippen', frage: 'hoeren' } : { ...b, art: 'karte', von: f === 'lesen' ? 'ja' : 'de' };
 }
-export function lektion(karten: Karte[], stand: Stand): Aufgabe[] {
+/** zeichnen = false: Am Laptop schaut man die Strichfolge nur an. Das Schreiben wartet dann auf iPad oder Handy. */
+export const brauchtStift = (a: Karte, f: Koennen) => f === 'schreiben' && a.typ !== 'wort';
+export function lektion(karten: Karte[], stand: Stand, zeichnen: boolean): Aufgabe[] {
   const offen = karten.filter(a => !stand.karten[a.id]).slice(0, 5);
-  if (!offen.length) return mische(karten).slice(0, 12).map(a => { const f = mische<Koennen>(['lesen', 'verstehen', 'schreiben'])[0]; return pruefe(a, f, stand.karten[a.id]?.[f]?.b ?? 0); });
+  if (!offen.length) return mische(karten).slice(0, 12).map(a => { const f = mische<Koennen>(['lesen', 'verstehen', 'schreiben']).find(f => zeichnen || !brauchtStift(a, f))!; return pruefe(a, f, stand.karten[a.id]?.[f]?.b ?? 0); });
   const m = mische(offen);
-  return [...offen.flatMap(a => a.typ === 'wort' ? [neu(a)] : [neu(a), { schluessel: s(), a, art: 'nach' as const }]), ...m.map(a => wahl(a, 'lesen')), ...mische(offen).map(a => wahl(a, a.typ === 'kanji' ? 'finden' : 'hoeren')), ...mische(offen).map(a => pruefe(a, 'schreiben', 0))];
+  return [...offen.flatMap(a => a.typ === 'wort' ? [neu(a)] : [neu(a), { schluessel: s(), a, art: zeichnen ? 'nach' as const : 'schau' as const }]), ...m.map(a => wahl(a, 'lesen')), ...mische(offen).map(a => wahl(a, a.typ === 'kanji' ? 'finden' : 'hoeren')), ...mische(offen).filter(a => zeichnen || !brauchtStift(a, 'schreiben')).map(a => pruefe(a, 'schreiben', 0))];
 }
 export type QuizArt = 'gemischt' | 'lesen' | 'finden' | 'hoeren' | 'tippen' | 'schreiben' | 'karten';
 export function quiz(karten: Karte[], art: QuizArt, n: number): Aufgabe[] {

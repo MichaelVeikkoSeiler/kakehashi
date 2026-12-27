@@ -16,15 +16,29 @@ export function punkte(s: Pfad, n = 24): Linie {
 }
 export const fern = (a: Ort[], b: Ort[]) => a.reduce((s, p, i) => s + Math.hypot(p[0] - b[i][0], p[1] - b[i][1]), 0) / a.length;
 export type Urteil = { ok: true } | { ok: false; art: 'richtung' | 'folge' | 'kurz' | 'start' | 'form'; t: string };
+/** Glättet das Zittern einer Hand, damit es den Strich nicht künstlich verlängert. */
+const glaette = (p: Ort[]): Ort[] => { const q = gleich(p, 48); return q.map((_, i) => { const a = Math.max(0, i - 2), b = Math.min(47, i + 2), r = Math.min(i - a, b - i); let x = 0, y = 0; for (let k = i - r; k <= i + r; k++) { x += q[k][0]; y += q[k][1]; } return [x / (2 * r + 1), y / (2 * r + 1)] as Ort; }); };
+/**
+ * Mittlerer Abstand zweier Linien in gleicher Laufrichtung (Dynamic Time Warping).
+ * Ein starrer Vergleich Punkt für Punkt lehnte sauber nachgezogene Bögen ab: War der Strich etwas länger,
+ * verschoben sich alle folgenden Punkte. Hier darf sich die Zuordnung anpassen, die Reihenfolge bleibt.
+ */
+export function abstand(a: Ort[], b: Ort[]): number {
+  const n = a.length, m = b.length; let alt = new Float64Array(m).fill(Infinity), w = new Uint16Array(m);
+  for (let i = 0; i < n; i++) { const neu = new Float64Array(m), v = new Uint16Array(m); for (let j = 0; j < m; j++) { const d = Math.hypot(a[i][0] - b[j][0], a[i][1] - b[j][1]); let c = i || j ? Infinity : 0, l = 0; if (i && alt[j] < c) { c = alt[j]; l = w[j]; } if (j && neu[j - 1] < c) { c = neu[j - 1]; l = v[j - 1]; } if (i && j && alt[j - 1] <= c) { c = alt[j - 1]; l = w[j - 1]; } neu[j] = c + d; v[j] = l + 1; } alt = neu; w = v; }
+  return alt[m - 1] / w[m - 1];
+}
+const NAH = 9.5;
 export function pruefeStrich(roh: Ort[], S: Pfad[], i: number): Urteil {
   if (roh.length < 2) return { ok: false, art: 'kurz', t: 'Zieh den Strich in einem Zug' };
-  const u = gleich(roh), z = punkte(S[i]), d = fern(u, z), r = fern([...u].reverse(), z), start = Math.hypot(u[0][0] - z[0][0], u[0][1] - z[0][1]);
-  if (d < 13 && start < 24 && u.lang! > z.lang! * .5 && u.lang! < z.lang! * 1.8 + 8) return { ok: true };
-  if (r < 13 && r < d) return { ok: false, art: 'richtung', t: 'Richtung umdrehen' };
-  for (let k = i + 1; k < S.length; k++) if (fern(u, punkte(S[k])) < 10) return { ok: false, art: 'folge', t: `Das ist Strich ${k + 1}. Zuerst kommt Strich ${i + 1}` };
+  const u = gleich(glaette(roh), 32), z = punkte(S[i], 32), d = abstand(u, z), r = abstand([...u].reverse(), z), start = Math.hypot(u[0][0] - z[0][0], u[0][1] - z[0][1]), kurz = z.lang! < 16;
+  let k = -1, dk = Infinity; for (let n = i + 1; n < S.length; n++) { const x = abstand(u, punkte(S[n], 32)); if (x < dk) { dk = x; k = n; } }
+  if (k > 0 && dk < 6 && dk < d * .6) return { ok: false, art: 'folge', t: `Das ist Strich ${k + 1}. Zuerst kommt Strich ${i + 1}` };
+  if (!kurz && r < d * .8 && r < NAH * 1.3) return { ok: false, art: 'richtung', t: 'Richtung umdrehen' };
   if (u.lang! < z.lang! * .5) return { ok: false, art: 'kurz', t: 'Etwas länger ziehen' };
-  if (start > 24) return { ok: false, art: 'start', t: 'Beginne am roten Punkt' };
-  return { ok: false, art: 'form', t: 'Näher an der grauen Linie bleiben' };
+  if (d < NAH && start < 26 && u.lang! < (kurz ? 46 : z.lang! * 1.9 + 14)) return { ok: true };
+  if (start >= 26) return { ok: false, art: 'start', t: 'Beginne am roten Punkt' };
+  return { ok: false, art: 'form', t: 'Fast. Folge der grauen Linie noch etwas genauer' };
 }
 /** Prüft ein fertiges Zeichen aus dem Atelier. Lage und Grösse werden vorher angeglichen. */
 export function pruefeZeichen(ich: Ort[][], S: Pfad[]): string[] {

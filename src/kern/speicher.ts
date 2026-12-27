@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react';
 import { ART, setzeEigene } from './karten';
 import { naechster, tag, type Beweis } from './lernsystem';
 import { leer, lies, vereine } from './stand';
-import type { Einstellungen, Koennen, Stand, Werk } from './typen';
+import type { Einstellungen, Koennen, Stand, Thema, Werk } from './typen';
 
 /* IndexedDB «kakehashi»: Lager «stand» (ein Dokument) und «werke». Neue Versionen ergänzen Lager, sie löschen nie eines. */
 let db: IDBDatabase | null = null;
@@ -49,6 +49,8 @@ export function werte(id: string, f: Koennen, ok: boolean, beweis: Beweis, anleg
   if (!ART[id] || (!anlegen && !stand.karten[id]?.[f])) { zaehle(); return; }
   aendere(s => ({ ...s, karten: { ...s.karten, [id]: { ...s.karten[id], [f]: naechster(s.karten[id]?.[f], ok, beweis) } } })); zaehle();
 }
+/** Merkt ein Zeichen zum Schreiben vor. Es erscheint auf dem nächsten Gerät mit Stift oder Finger. */
+export const merkeSchreiben = (id: string) => { if (ART[id] && !stand.karten[id]?.schreiben) aendere(s => ({ ...s, karten: { ...s.karten, [id]: { ...s.karten[id], schreiben: { b: 0, d: tag(), ok: 0, no: 0, t: Date.now() } } } })); };
 export const stelle = (e: Partial<Einstellungen>) => aendere(s => ({ ...s, ein: { ...s.ein, ...e, t: Date.now() } }));
 export function setzeWort(l: string, k: string, de: string): boolean { const id = 'w:' + l + (k ? '/' + k : ''); if (ART[id]) return false; aendere(s => ({ ...s, eigene: { ...s.eigene, [id]: { l, k, de, t: Date.now() } } })); setzeEigene(stand.eigene); melde(); return true; }
 export function loescheWort(id: string) { aendere(s => ({ ...s, eigene: { ...s.eigene, [id]: { ...s.eigene[id], weg: true, t: Date.now() } } })); setzeEigene(stand.eigene); melde(); }
@@ -69,7 +71,9 @@ export function entpacke(w: any): Werk | null {
   return { id: w.id, datum: Number(w.datum) || Date.now(), zeichen: s(w.zeichen), notiz: s(w.notiz), format: ['quadrat', 'vier', 'hanshi'].includes(w.format) ? w.format : 'quadrat', striche: w.striche, bild: zuBlob(w.bild), quelle: w.quelle === 'papier' ? 'papier' : 'digital', sammlung: s(w.sammlung), material: s(w.material), favorit: !!w.favorit, t: Number(w.t) || Number(w.datum) || 1, ...(typeof w.original === 'string' && BILD.test(w.original) ? { original: zuBlob(w.original) } : {}) };
 }
 export const holeWerke = () => werke;
-export const lerne = (id: string) => aendere(s => ({ ...s, kurse: { ...s.kurse, [id]: Date.now() } }));
+export const werteOrt = (id: string, ok: boolean, beweis: Beweis) => { aendere(s => ({ ...s, orte: { ...s.orte, [id]: naechster(s.orte[id], ok, beweis) } })); zaehle(); };
+export const lerne = (id: string) => aendere(s => ({ ...s, kurse: { ...s.kurse, [id]: s.kurse[id] ?? Date.now() } }));
+export const setzeThema = (t: Thema) => aendere(s => ({ ...s, themen: { ...s.themen, [t.id]: t } }));
 /** Übernimmt einen fremden Stand. Einstellungen, die zum Gerät gehören, bleiben. */
 export async function uebernimm(neu: Stand) { const { nurStift, links, thema } = stand.ein; aendere(s => { const v = vereine(s, neu); return { ...v, ein: { ...v.ein, nurStift, links, thema } }; }); setzeEigene(stand.eigene); await schreibe(); for (const id of Object.keys(stand.wegWerke)) if (werke.some(w => w.id === id)) { const t = db!.transaction('werke', 'readwrite'); t.objectStore('werke').delete(id); await fertig(t); werke = werke.filter(w => w.id !== id); } melde(); }
 export async function sicherung(): Promise<Blob> {

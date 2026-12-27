@@ -17,4 +17,7 @@ for z, v in j.items():
     lauf(k); rad = [g(e, 'element') for e in w.iter() if g(e, 'radical') in ('general', 'tradit')]; n = sum(e.tag.endswith('}path') for e in w.iter())
     kata = lambda x: ''.join(chr(ord(c) + 96) if 'ぁ' <= c <= 'ゖ' else c for c in x)
     L.append([z, n, v['grade'], '、'.join(map(kata, v['readings_on'])), '、'.join(v['readings_kun']), ', '.join(v['meanings'][:4]), ''.join(teile), (rad or [''])[0]])
+# Deutsche Bedeutungen: für die Übungskanji aus src/inhalt/kanji.ts, sonst aus tools/kanji-deutsch.txt (Zeichen direkt gefolgt von der Bedeutung, | trennt)
+P = '/home/claude/kakehashi/'; DE = {x[0]: x[1:] for x in open(P + 'tools/kanji-deutsch.txt').read().replace('\n', '').split('|') if x} | {z[1]: z[2] for z in (l.split('|') for l in open(P + 'src/inhalt/kanji.ts').read().split('\n')) if len(z) > 5}
+for x in L: x[5] = DE[x[0]]
 L.sort(key=lambda x: (x[2] or 9, x[1])); open(Z, 'w').write('[\n' + ',\n'.join(json.dumps(x, ensure_ascii=False, separators=(',', ':')) for x in L) + '\n]'); print(len(L), [x for x in L if x[0] in '庭桜書鉄'])

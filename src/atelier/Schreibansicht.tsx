@@ -1,3 +1,4 @@
+import { effekt, pinselKlang } from '../kern/effekte';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ART } from '../kern/karten';
 import { sichereWerk, stelle, useStand, zaehle } from '../kern/speicher';
@@ -39,12 +40,12 @@ export default function Schreibansicht({ start, zu }: { start: string; zu: () =>
   /* Seite dahinter ruht, solange geschrieben wird */
   useEffect(() => { const a = document.documentElement; a.classList.add('schreibt'); wurzel.current?.focus(); return () => { a.classList.remove('schreibt'); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }; }, []);
   useEffect(() => {
-    let s: Strich | null = null, m: Maler | null = null; const c = lein.current!, x = c.getContext('2d')!;
+    let s: Strich | null = null, m: Maler | null = null, k: ReturnType<typeof pinselKlang> = null; const c = lein.current!, x = c.getContext('2d')!;
     return verbinde(c, () => ({ nurStift: jetzt.current.ein.nurStift, neigung: jetzt.current.ein.neigung }), {
-      beginn(p, radier) { const j = jetzt.current; setUrteil(null); s = { w: radier ? 'radierer' : j.w, g: j.g, f: j.farbe, tr: j.tr, n: Math.floor(Math.random() * 1e9), p: [p] }; m = new Maler(x, s, c.width); m.punkt(p); },
-      weiter(p) { if (s && m) { s.p.push(p); m.punkt(p); } },
-      ende() { if (s && m) { m.ende(); striche.current.push(s); weg.current = []; sync(); } s = m = null; },
-      abbruch() { s = m = null; neu(); },
+      beginn(p, radier) { const j = jetzt.current; setUrteil(null); s = { w: radier ? 'radierer' : j.w, g: j.g, f: j.farbe, tr: j.tr, n: Math.floor(Math.random() * 1e9), p: [p] }; m = new Maler(x, s, c.width); m.punkt(p); k?.ende(); k = pinselKlang(); k?.zieh(p); },
+      weiter(p) { if (s && m) { k?.zieh(p); s.p.push(p); m.punkt(p); } },
+      ende() { k?.ende(); k = null; if (s && m) { m.ende(); striche.current.push(s); weg.current = []; sync(); } s = m = null; },
+      abbruch() { k?.ende(); k = null; s = m = null; neu(); },
       stiftErkannt() { if (!jetzt.current.ein.nurStift) { stelle({ nurStift: true }); melde('Stift erkannt. Finger und Handballen werden ignoriert.'); } }, fingerIgnoriert: fingerFrage,
     });
   }, [neu]);
@@ -52,7 +53,7 @@ export default function Schreibansicht({ start, zu }: { start: string; zu: () =>
   const vorwaerts = () => { const s = weg.current.pop(); if (s) striche.current.push(s); neu(); sync(); };
   const leeren = () => { if (!striche.current.length) return; weg.current = [...striche.current].reverse(); striche.current = []; neu(); sync(); setUrteil(null); };
   const schliesse = () => { if (striche.current.length && gesichert.current !== striche.current.length) setFrage(true); else zu(); };
-  const sichern = async () => { if (!striche.current.length) return false; try { const s = structuredClone(striche.current); await sichereWerk({ id: crypto.randomUUID?.() ?? String(Date.now() + Math.random()), datum: Date.now(), zeichen: z, notiz: '', format, striche: s, quelle: 'digital', bild: await alsPNG(s, format, 1400) }); gesichert.current = s.length; merkeEntwurf(null); zaehle(); melde('In deinen Werken gesichert.'); return true; } catch { melde('Sichern ging nicht. Speichere das Blatt als PNG.'); return false; } };
+  const sichern = async () => { if (!striche.current.length) return false; try { const s = structuredClone(striche.current); await sichereWerk({ id: crypto.randomUUID?.() ?? String(Date.now() + Math.random()), datum: Date.now(), zeichen: z, notiz: '', format, striche: s, quelle: 'digital', bild: await alsPNG(s, format, 1400) }); gesichert.current = s.length; merkeEntwurf(null); zaehle(); effekt('stempel'); melde('In deinen Werken gesichert.'); return true; } catch { melde('Sichern ging nicht. Speichere das Blatt als PNG.'); return false; } };
   const png = async () => { if (!striche.current.length) return; const ok = await speichereDatei(await alsPNG(striche.current, format, 2400), `Kakehashi ${ART['j:' + z]?.de.split(',')[0] ?? 'Blatt'} ${new Date().toISOString().slice(0, 10)}.png`.replace(/[^\wäöüÄÖÜ .-]/g, '')); melde(ok ? 'PNG gespeichert.' : 'Speichern ging nicht.'); };
   const pruefe = () => { if (S) setUrteil(pruefeZeichen(striche.current.filter(s => s.w !== 'radierer').map(s => s.p.map(p => [(p[0] - RAND) / (1 - 2 * RAND) * 109, (p[1] - RAND) / (1 - 2 * RAND) * 109] as Ort)), S)); };
   const taste = (e: React.KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? vorwaerts() : zurueck(); } else if (e.key === 'Escape') { if (optionen) setOptionen(false); else schliesse(); } };
