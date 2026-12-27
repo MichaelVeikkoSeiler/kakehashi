@@ -13,7 +13,7 @@ import { SHODO } from '../src/inhalt/shodo';
 import { QUELLEN } from '../src/inhalt/quellen';
 import { HERKUNFT } from '../src/inhalt/herkunft';
 import { entzerre, findeEcken, maske, optimiere, REGLER, vergleiche, type Bild, type Ecken } from '../src/kern/bild';
-import { EBENEN, ORTE, S_ORTE, SCHRITTE } from '../src/inhalt/orte';
+import { EBENEN, rundgang, ORTE, S_ORTE, SCHRITTE } from '../src/inhalt/orte';
 import { abfrage, auffrischen, faelligeOrte, kurs } from '../src/kern/orte';
 import { archiv, liesThema, offene } from '../src/kern/themen';
 import { lektion } from '../src/kern/aufgaben';
@@ -111,3 +111,5 @@ describe('Kartenkurs', () => {
 });
 
 it('Kartenabfrage bleibt bei der gewählten Ebene', () => { expect(abfrage(EBENEN.regionen.orte, 12).every(f => !f.o.xy)).toBe(true); expect(abfrage(EBENEN.staedte.orte, 12).every(f => f.o.xy)).toBe(true); for (let i = 0; i < 30; i++) for (const f of abfrage(EBENEN.mix.orte, 12)) if (f.wahl) { expect(f.wahl).toHaveLength(3); expect(f.wahl.every(o => !o.xy === !f.o.xy)).toBe(true); } });
+
+it('Rundgang zeigt jeden Ort einmal, Städte haben drei Sätze', () => { expect(new Set(rundgang('mix')).size).toBe(27); expect(rundgang('staedte')).toHaveLength(19); for (const o of S_ORTE) expect(`${o.text} ${o.mehr}`.replace(/(\d)\. /g, '$1 ').match(/\.(?= |$)/g), o.de).toHaveLength(3); });

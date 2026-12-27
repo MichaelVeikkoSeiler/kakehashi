@@ -71,6 +71,12 @@ async def main():
       gut(await h.locator('.frage h2:has-text("richtig")').count() == 1, f'Karte: {name} bis zum Schluss'); await h.click('text=Zur Übersicht')
     await h.click('[aria-label^="Acht Regionen"]'); await spiel('Regionen')
     await h.click('.frage button:has-text("Städte")'); gut(await h.locator('.lernschritte li').count() == 3, 'Karte: nur Städte gewählt')
+    await h.click('text=Alle ansehen'); namen = set()
+    for i in range(19): namen.add(await h.inner_text('.frage h2')); (i == 8) and await h.screenshot(path=O + 'k-tour.png'); await h.click('.frage button:has-text("Weiter")')
+    gut(len(namen) == 19 and await h.locator('text=Alle 19 Orte angesehen').count() == 1, 'Karte: Rundgang durch alle 19 Städte'); await h.click('text=Zur Übersicht')
+    await h.click('[aria-label^="Acht grosse"]')
+    for i in range(4): await h.click('.frage button:has-text("Weiter")')
+    await h.click('text=Zeig es mir'); gut(await h.locator('.frage button:has-text("Weiter")').count() == 1, 'Karte: Frage lässt sich auflösen'); await h.click('text=Beenden'); await h.screenshot(path=O + 'k-frei.png')
     for x in ['Acht grosse', 'Rund um Kyoto', 'Acht weitere']: await h.click(f'[aria-label^="{x}"]'); await spiel(x)
     await h.click('.frage button:has-text("Mix")'); gut(await h.locator('.lernschritte li').count() == 4, 'Karte: Mix'); await h.click('text=Frag mich ab'); await spiel('Mix')
     # später: ohne Punkte
