@@ -75,3 +75,6 @@
 - Kein Feld «Name», das Datum nur auf der ersten Seite einer Serie.
 - Graue Linie bis 97 % Helligkeit. «Vorlagen werden immer heller» ist die Vorgabe: von der gewählten Helligkeit bis 96 %.
 - Heftrand neu 22 statt 20 mm.
+
+## 0.7.3: Beginn auf einer Rückseite
+- Schalter «Beginnt auf einer Rückseite»: Seite 1 hat den Heftrand rechts. Er gilt nur für den Moment und wird nicht gespeichert.

@@ -139,8 +139,8 @@ export function blattJahr(cs: string[], gitter: string) {
 
 /** Kleine Seitenzahl unten in der Mitte, zum Beispiel «2 / 5». Einzelblätter bleiben ohne Zahl. */
 export function nummeriere(seiten: Seite[]) { if (seiten.length > 1) seiten.forEach((s, i) => s.text(`${i + 1} / ${seiten.length}`, 105, 291.8, 7, '#8d877e', 'center')); return seiten; }
-/** Beidseitiger Druck: Jede zweite Seite ist eine Rückseite, dort wandert der Heftrand nach rechts. */
-export function heften(seiten: Seite[]) { const dx = 2 * H0 + HB - 210; seiten.forEach((s, i) => { if (i % 2) for (const q of s.o) if (q.a === 'l') { q.x1 -= dx; q.x2 -= dx; } else q.x -= dx; }); return seiten; }
+/** Beidseitiger Druck: Jede zweite Seite ist eine Rückseite, dort wandert der Heftrand nach rechts. rueck = Die erste Seite kommt auf eine Rückseite. */
+export function heften(seiten: Seite[], beidseitig = true, rueck = false) { const dx = 2 * H0 + HB - 210; seiten.forEach((s, i) => { if (beidseitig ? (i + +rueck) % 2 : rueck) for (const q of s.o) if (q.a === 'l') { q.x1 -= dx; q.x2 -= dx; } else q.x -= dx; }); return seiten; }
 /** Registerblätter tragen den Reiter am Rand und brauchen eine leere Rückseite. */
 export const leereRuecken = (seiten: Seite[]) => seiten.flatMap(s => [s, new Seite()]);
 
