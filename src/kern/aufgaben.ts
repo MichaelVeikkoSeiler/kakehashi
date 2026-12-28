@@ -1,3 +1,4 @@
+import { aussage, deutsch, geht, PERSONEN, VERBEN, type Form, type Person, type Verb } from '../inhalt/verben';
 import type { Frage } from '../inhalt/kultur';
 import { alle, wegKarten } from './karten';
 import { DECKEL_WAHL, mische } from './lernsystem';
@@ -7,7 +8,7 @@ export interface Moeglichkeit { t: string; ja: boolean; ok: boolean }
 /** frei = ohne Auswahl beantwortet, zählt als starker Beweis. ohneWertung = Übung ohne Einfluss auf den Lernstand. */
 export type Aufgabe = { schluessel: string; a?: Karte; f?: Koennen; ohneWertung?: boolean; zweit?: number } & (
   | { art: 'neu' } | { art: 'nach' } | { art: 'schau' } | { art: 'aus' }
-  | { art: 'wahl'; frage: 'lesen' | 'finden' | 'hoeren' | 'kultur'; text?: string; opt: Moeglichkeit[] }
+  | { art: 'wahl'; frage: 'lesen' | 'finden' | 'hoeren' | 'kultur'; text?: string; jaText?: string; ton?: string[]; opt: Moeglichkeit[] }
   | { art: 'tippen'; frage: 'lesen' | 'hoeren' | 'deutsch' }
   | { art: 'karte'; von: 'ja' | 'de' });
 let nr = 0; const s = () => 'a' + ++nr;
@@ -18,6 +19,16 @@ export function wahl(a: Karte, frage: 'lesen' | 'finden' | 'hoeren'): Aufgabe {
   return { schluessel: s(), a, f: frage === 'lesen' ? 'lesen' : 'verstehen', art: 'wahl', frage, opt: mische([a, ...f]).map(x => ({ t: x[feld], ja: frage === 'finden', ok: x === a })) };
 }
 export const kulturFrage = (q: Frage): Aufgabe => ({ schluessel: s(), art: 'wahl', frage: 'kultur', text: q[0], opt: mische(q.slice(1, 4).map((t, i) => ({ t, ja: false, ok: i === 0 }))) });
+/** Fragt Sätze aus der Verbenliste ab. formen = welche Zeitformen vorkommen dürfen. */
+export function verbFragen(vs: Verb[], ps: Person[], formen: Form[], n: number): Aufgabe[] {
+  const satz = (v: Verb, p: Person, f: Form) => p.k + 'は' + aussage(v, f)[1].replace(/ /g, '');
+  return mische(vs.flatMap(v => ps.filter(p => geht(v, p)).map(p => ({ v, p })))).slice(0, n).map(({ v, p }, i) => {
+    const f = mische(formen)[0], ja = i % 2 === 0, text = (w: Verb, q: Person, g: Form) => ja ? satz(w, q, g) : deutsch(w, q, g), r = text(v, p, f), o = new Set([r]);
+    const fern = [...mische(formen.filter(g => g !== f)).slice(0, 1).map(g => text(v, p, g)), ...mische(VERBEN.filter(w => w !== v && geht(w, p))).slice(0, 4).map(w => text(w, p, f))], person = mische(PERSONEN.filter(q => q !== p && geht(v, q))).map(q => text(v, q, f));
+    for (const x of [person[0], ...fern, ...person]) { if (o.size === 3) break; if (x) o.add(x); }
+    return { schluessel: s(), art: 'wahl', frage: 'kultur', text: ja ? `Wie sagst du «${deutsch(v, p, f)}»` : 'Was heisst das?', jaText: ja ? undefined : satz(v, p, f), ton: [p.k + 'は', aussage(v, f)[1]], opt: mische([...o].map(t => ({ t, ja, ok: t === r }))) };
+  });
+}
 export const neu = (a: Karte): Aufgabe => ({ schluessel: s(), a, art: 'neu' });
 /** Passende Aufgabe zu einem Können. Ab Fach 3 ohne Auswahl, denn Wiedererkennen ist noch kein Beherrschen. */
 export function pruefe(a: Karte, f: Koennen, fach: number): Aufgabe {

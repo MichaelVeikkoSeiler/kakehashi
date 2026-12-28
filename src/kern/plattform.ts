@@ -38,6 +38,11 @@ export async function sag(text: string, tempo: number, stimme: Stimme = 'referen
   if (ctts) { ctts.speak(t, { language: 'ja', rate: Math.max(.7, tempo) }).catch(() => {}); return true; }
   return false;
 }
+/** Setzt einen Satz aus mehreren Referenzspuren zusammen. Andere Stimmen lesen ihn am Stück. */
+export async function sagFolge(teile: string[], tempo: number, stimme: Stimme = 'referenz'): Promise<boolean> {
+  const g = teile.map(t => t.replace(/ /g, '')); if (g.length < 2 || stimme !== 'referenz') return sag(g.join(''), tempo, stimme); await ladeTonliste(); const s = g.map(t => liste[t]); if (s.some(x => !x)) return sag(g.join(''), tempo, stimme);
+  ruhe(); const n = lauf; try { const p = await Promise.all(s.map(x => paket(x[0]))); if (n !== lauf) return true; await spieleBlob(new Blob(s.map((x, i) => p[i].slice(x[1], x[1] + x[2])), { type: 'audio/mpeg' }), Math.min(1.25, tempo / .85)); return true; } catch { return sag(g.join(''), tempo, stimme); }
+}
 /** Nimmt die eigene Stimme auf. Die Aufnahme bleibt im Arbeitsspeicher und wird nirgends gesichert. */
 export const kannAufnehmen = typeof MediaRecorder !== 'undefined' && !!globalThis.navigator?.mediaDevices;
 export async function nimmAuf(): Promise<() => Promise<Blob>> {

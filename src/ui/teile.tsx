@@ -1,6 +1,6 @@
 import { effekt, stelleGarten, useGarten } from '../kern/effekte';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { inVorschau, sag, tonhoehe } from '../kern/plattform';
+import { inVorschau, sag, sagFolge, tonhoehe } from '../kern/plattform';
 import { moren } from '../kern/umschrift';
 import { holeStand } from '../kern/speicher';
 
@@ -18,6 +18,7 @@ let setzMeldung: (t: string, k?: Tat) => void = () => {};
 export const melde = (t: string, k?: Tat) => setzMeldung(t, k);
 export function Meldung() { const [m, set] = useState<{ t: string; k?: Tat } | null>(null), [an, setAn] = useState(false), uhr = useRef<ReturnType<typeof setTimeout>>(undefined); useEffect(() => { setzMeldung = (t, k) => { set({ t, k }); setAn(true); clearTimeout(uhr.current); uhr.current = setTimeout(() => setAn(false), k ? 7000 : 4500); }; }, []); return <div className={'melde' + (an ? ' an' : '')} role="status">{m?.t}{m?.k && an && <button onClick={() => { m.k!.f(); setAn(false); }}>{m.k.t}</button>}</div>; }
 export const vorlesen = (t: string, langsam = false) => { const e = holeStand().ein; sag(t, langsam ? .6 : e.tempo, e.stimme).then(ok => { if (!ok) melde('Dafür gibt es keine Tonspur und auf diesem Gerät keine japanische Stimme.'); }); };
+export const vorlesenFolge = (t: string[]) => { const e = holeStand().ein; void sagFolge(t, e.tempo, e.stimme); };
 export const Ton = ({ t }: { t: string }) => <button type="button" className="icon" onClick={() => vorlesen(t)} aria-label="Anhören"><Icon n="ton" /></button>;
 /** Reiter als Noren: Stoffbahnen, wie sie am Eingang japanischer Läden hängen. */
 export function Reiter({ seite, teile, jetzt }: { seite: string; teile: string[][]; jetzt: string }) {

@@ -47,3 +47,9 @@
 - **Shinkansen-Linien:** `tools/linien.py` liest Bahnhöfe und Verlauf aus station_database und passt sie mit derselben Projektion ein wie die Städte. Geteilte Abschnitte (Tokio bis Ōmiya, Tokio bis Takasaki) gehören zur Tōhoku- und Jōetsu-Linie und sind bei den anderen gepunktet. Fragen nach einem Bahnhof nehmen nur solche, an denen genau eine Linie hält.
 - **Wiederholung:** Eine falsch beantwortete Kartenfrage kommt höchstens zweimal wieder.
 - `src/ui/Kartenrahmen.tsx` trägt Zoom und Verschieben für beide Karten.
+
+## 0.6.0
+
+- **Verben:** 34 Einträge in `src/inhalt/verben.ts`, je ein kurzer Satz. Japanische Formen entstehen aus Stamm und Endung, Ausnahmen stehen in `ANDERS`. Die deutsche Beugung steht pro Verb in der Tabelle. たい und ほしい gibt es nur für «ich» und «wir».
+- **Ton:** Person («私は») und Aussage sind getrennte Spuren, `sagFolge` setzt sie zusammen. So reichen 144 statt über 1000 Aufnahmen.
+- **Lernkarten** haben die Kennung `v:`. Nach neuen Verben `tools/ton.py` und `tools/daten.py` laufen lassen (`pinsel.json` danach zurücksetzen).

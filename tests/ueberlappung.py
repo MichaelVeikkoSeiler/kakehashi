@@ -11,7 +11,7 @@ JS="""() => { const o=[], sicht=e=>{if(!e.checkVisibility({contentVisibilityAuto
  for(let i=0;i<T.length;i++)for(let j=i+1;j<T.length&&j<i+40;j++){const a=T[i][1],b=T[j][1]; if(T[i][0]!==T[j][0]&&Math.min(a.right,b.right)-Math.max(a.left,b.left)>3&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>Math.min(a.height,b.height)*.45&&!T[i][0].closest('ruby'))o.push('Text «'+T[i][2]+'» / «'+T[j][2]+'»')}
  for(const [e,r,u] of B){ if(e.scrollWidth>e.clientWidth+3&&e.tagName=='BUTTON')o.push('Überlauf «'+u+'»'); if(r.right>innerWidth+2)o.push('ausserhalb «'+u+'»')}
  return [...new Set(o)].slice(0,12)}"""
-P='start start-fortschritt schrift schrift-k schrift-j schrift-lexikon sprache sprache-woerter sprache-saetze sprache-grammatik sprache-reisen atelier atelier-scan atelier-werke atelier-shodo japan japan-geschichte japan-bahn japan-karte japan-archiv drucken einstellungen'.split()
+P='start start-fortschritt schrift schrift-k schrift-j schrift-lexikon sprache sprache-woerter sprache-verben sprache-saetze sprache-grammatik sprache-reisen atelier atelier-scan atelier-werke atelier-shodo japan japan-geschichte japan-bahn japan-karte japan-archiv drucken einstellungen'.split()
 async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch()

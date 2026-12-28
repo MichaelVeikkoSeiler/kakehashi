@@ -1,3 +1,5 @@
+import { aussage, deutsch, geht, PERSONEN, VERBEN, type Form } from '../src/inhalt/verben';
+import { verbFragen } from '../src/kern/aufgaben';
 import { LINIEN } from '../src/inhalt/linien';
 import { abstandZu, labfrage, linienAn, lkurs, naechsterHalt, type Netz } from '../src/kern/linien';
 import { readFileSync } from 'node:fs';
@@ -80,7 +82,7 @@ describe('Neue Inhalte', () => {
   it('Herkunft deckt alle 92 Grundzeichen ab', () => { expect(Object.keys(HERKUNFT)).toHaveLength(92); });
 });
 describe('Ton', () => { const ton = json('../ton/ton.json');
-  it('hat für jede Karte und jeden Satz eine Spur mit passender Tonhöhe', () => { const fehlt: string[] = [], schief: string[] = []; for (const a of alle()) { const t = (a.typ === 'kanji' ? a.bsp!.k : a.ja), s = ton[t]; if (!s) fehlt.push(t); else if (a.typ !== 'kana' && s[3].replace(/\|/g, '').length !== moren(a.l).length) schief.push(t + s[3]); } for (const e of ETAPPEN) for (const w of e.w) if (!ton[w.satz.k.replace(/ /g, '')]) fehlt.push(w.satz.k); expect(fehlt).toEqual([]); expect(schief.length, schief.join(' ')).toBeLessThan(6); expect(ton['箸'][3]).toBe('HT'); expect(ton['橋'][3]).toBe('TH'); });
+  it('hat für jede Karte und jeden Satz eine Spur mit passender Tonhöhe', () => { const fehlt: string[] = [], schief: string[] = []; for (const a of alle()) { const t = (a.typ === 'kanji' ? a.bsp!.k : a.ja), s = ton[t]; if (!s) fehlt.push(t); else if (a.typ !== 'kana' && s[3].replace(/\|/g, '').length !== moren(a.l.replace(/ /g, '')).length) schief.push(t + s[3]); } for (const e of ETAPPEN) for (const w of e.w) if (!ton[w.satz.k.replace(/ /g, '')]) fehlt.push(w.satz.k); expect(fehlt).toEqual([]); expect(schief.length, schief.join(' ')).toBeLessThan(6); expect(ton['箸'][3]).toBe('HT'); expect(ton['橋'][3]).toBe('TH'); });
 });
 describe('Scan', () => {
   /* Schiefes Blatt mit Verlauf und einem dunklen Balken auf dunklem Tisch */
@@ -121,4 +123,11 @@ describe('Shinkansen-Linien', () => {
   it('haben Bahnhöfe, passende Enden, durchgehende Strecken und Ton', () => { for (const l of LINIEN) { const { st, w } = netz[l.id]; expect(st[0][2], l.de).toBe(l.von); expect(st.at(-1)![2], l.de).toBe(l.bis); expect(w).toHaveLength(st.length - 1); st.forEach((h, i) => { expect(ton[h[0]], h[0]).toBeTruthy(); if (i) expect(abstandZu([h[3], h[4]], w[i - 1])).toBeLessThan(.2); if (i < w.length) expect(abstandZu([h[3], h[4]], w[i])).toBeLessThan(.2); }); expect(ton[l.j], l.j).toBeTruthy(); } });
   it('fragen eindeutig mit genau drei Antworten', () => { for (let i = 0; i < 40; i++) for (const f of [...labfrage(netz), ...lkurs(netz, LINIEN.slice(5))]) { if (f.wahl) { expect(new Set(f.wahl).size).toBe(3); expect(f.wahl).toContain(f.l); } if (f.art === 'ziel') expect(linienAn(netz, f.halt![0])).toEqual([f.l]); } for (const l of LINIEN) { const st = netz[l.id].st; for (let i = 0; i < st.length - 1; i++) { const h = naechsterHalt(st, i); expect(new Set(h).size).toBe(3); expect(h).toContain(st[i + 1]); expect(h).not.toContain(st[i]); } } });
   it('Fortschritt übersteht den Abgleich', () => { const s = leer(); s.orte['l:tokaido'] = { b: 1, d: '2026-01-01', ok: 1, no: 0, t: 3 }; expect(fuege(zerlege(s))!.orte).toEqual(s.orte); });
+});
+
+describe('Verben', () => {
+  const F: Form[] = [0, 1, 2, 3], ton = JSON.parse(readFileSync('public/ton/ton.json', 'utf8')), v = (id: string) => VERBEN.find(x => x.id === id)!;
+  it('bilden alle Formen, mit Ton und sauberem Deutsch', () => { expect(new Set(VERBEN.map(x => x.id)).size).toBe(VERBEN.length); for (const x of VERBEN) { expect(x.pr, x.id).toHaveLength(6); for (const f of F) { const [l, k] = aussage(x, f); expect(ton[k.replace(/ /g, '')], k).toBeTruthy(); expect(l).toMatch(/^[\u3040-\u30ff ]+$/); for (const p of PERSONEN) expect(deutsch(x, p, f)).toMatch(/^[A-ZÄÖÜ][^ ß]*( [^ ß]+)+\.$/); } } PERSONEN.forEach(p => expect(ton[p.k + 'は']).toBeTruthy()); });
+  it('stimmen an schwierigen Stellen', () => { expect(deutsch(v('okimasu'), PERSONEN[3], 0)).toBe('Sie steht früh auf.'); expect(deutsch(v('nemasu'), PERSONEN[0], 3)).toBe('Ich bin nicht früh schlafen gegangen.'); expect(deutsch(v('nomimasu'), PERSONEN[6], 3)).toBe('Ihr habt keinen Tee getrunken.'); expect(deutsch(v('iimasu'), PERSONEN[1], 0)).toBe('Du heisst Tanaka.'); expect(aussage(v('shitteimasu'), 1)[1]).toBe('この 人 を 知りません'); expect(aussage(v('desu'), 3)[1]).toBe('元気 じゃありませんでした'); expect(aussage(v('tai'), 2)[1]).toBe('ラーメン を 食べたかった です'); });
+  it('fragen mit genau drei verschiedenen Antworten', () => { for (const f of [F, [0] as Form[], [3] as Form[]]) for (let i = 0; i < 20; i++) for (const q of verbFragen(VERBEN, PERSONEN, f, 20)) { if (q.art !== 'wahl') throw 0; expect(new Set(q.opt.map(o => o.t)).size).toBe(3); expect(q.opt.filter(o => o.ok)).toHaveLength(1); } expect(geht(v('tai'), PERSONEN[2])).toBe(false); });
 });

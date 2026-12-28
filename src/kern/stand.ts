@@ -37,7 +37,7 @@ export function lies(x: unknown): Stand | null {
   if (!istObj(x) || !istObj(x.karten)) return null;
   const s = leer(), niwa = x.version === undefined;
   for (const [id, k] of Object.entries(x.karten)) {
-    if (!/^[kjw]:./.test(id) || !istObj(k)) continue;
+    if (!/^[kjwv]:./.test(id) || !istObj(k)) continue;
     if (niwa) { const l = lernstand(k); if (l) { const n = { ...l, b: Math.min(l.b, DECKEL_WAHL) }; s.karten[id] = { lesen: n, verstehen: { ...n }, schreiben: { ...n, b: Math.min(n.b, 1) } }; } }
     else { const o: Kartenstand = {}; for (const f of KOENNEN) { const l = lernstand(k[f]); if (l) o[f] = l; } if (Object.keys(o).length) s.karten[id] = o; }
   }

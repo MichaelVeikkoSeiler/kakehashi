@@ -1,6 +1,7 @@
 import { KANJI } from '../inhalt/kanji';
 import { WOERTER } from '../inhalt/woerter';
 import { ETAPPEN } from '../inhalt/etappen';
+import { aussage, grund, VERBEN } from '../inhalt/verben';
 import { WEG } from '../inhalt/lernweg';
 import type { EigenesWort, Karte, Koennen } from './typen';
 import { KANA } from './umschrift';
@@ -10,6 +11,8 @@ KANA.forEach(k => { FEST[k.id] = { id: k.id, typ: 'kana', ja: k.z, l: k.z, de: k
 KANJI.forEach(k => { FEST['j:' + k.z] = { id: 'j:' + k.z, typ: 'kanji', ja: k.z, l: k.bsp.l, de: k.de, on: k.on, kun: k.kun, bsp: k.bsp, g: k.g }; });
 WOERTER.forEach(w => { FEST[w.id] = { id: w.id, typ: 'wort', ja: w.k, l: w.l, de: w.de, t: w.t }; });
 ETAPPEN.forEach(e => e.w.forEach(w => { const da = FEST[w.id]; FEST[w.id] = { ...(da ?? { id: w.id, typ: 'wort', ja: w.k, l: w.l, de: w.de, t: e.thema }), satz: w.satz, etappe: e.n }; }));
+
+VERBEN.forEach(v => { const [l, k] = aussage(v, 0); FEST['v:' + v.id] = { id: 'v:' + v.id, typ: 'wort', ja: k.replace(/ /g, ''), l, de: grund(v), t: 'Verben' }; });
 
 export let ART: Record<string, Karte> = { ...FEST };
 export function setzeEigene(e: Record<string, EigenesWort>) {
