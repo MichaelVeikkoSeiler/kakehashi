@@ -53,3 +53,7 @@
 - **Verben:** 34 Einträge in `src/inhalt/verben.ts`, je ein kurzer Satz. Japanische Formen entstehen aus Stamm und Endung, Ausnahmen stehen in `ANDERS`. Die deutsche Beugung steht pro Verb in der Tabelle. たい und ほしい gibt es nur für «ich» und «wir».
 - **Ton:** Person («私は») und Aussage sind getrennte Spuren, `sagFolge` setzt sie zusammen. So reichen 144 statt über 1000 Aufnahmen.
 - **Lernkarten** haben die Kennung `v:`. Nach neuen Verben `tools/ton.py` und `tools/daten.py` laufen lassen (`pinsel.json` danach zurücksetzen).
+
+## 0.6.2
+
+- **Trockener Pinsel:** Jede der 72 Borsten zieht eine eigene, weich gerandete Spur in Strichrichtung, mit eigenem Tuschevorrat und versetztem Wechsel. Vorher wechselten alle gleichzeitig, das gab Querrisse. Züge laufen als Bogen durch die Messpunkte. Der Regler beginnt bei 0,25.

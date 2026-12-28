@@ -19,7 +19,7 @@ const RAND = .07;
 
 export default function Schreibansicht({ start, zu }: { start: string; zu: () => void }) {
   const { ein } = useStand(); const [alt] = useState(() => { const e = holeEntwurf(); return e?.z === start ? e : null; }), [z, setZ] = useState(start); const S = useStriche(z || 'あ');
-  const [w, setW] = useState<Strich['w']>('pinsel'), [gr, setGr] = useState<Record<string, number>>({}), [farbe, setFarbe] = useState(0), [tr, setTr] = useState(.5);
+  const [w, setW] = useState<Strich['w']>('pinsel'), [gr, setGr] = useState<Record<string, number>>({}), [farbe, setFarbe] = useState(0), [tr, setTr] = useState(.25);
   const [format, setFormat] = useState<Format>(alt?.format ?? 'quadrat'), [gitter, setGitter] = useState('kreuz'), [vor, setVor] = useState<Vorlage>(start ? 'pinsel' : 'keine'), [nr, setNr] = useState(false), [lauf, setLauf] = useState(0);
   const [optionen, setOptionen] = useState(false), [urteil, setUrteil] = useState<string[] | null>(null), [stand, setStand] = useState({ n: alt?.s.length ?? 0, r: 0 }), [frage, setFrage] = useState(false);
   const [P, setP] = useState<Record<string, Pinselpfad> | null>(null);
