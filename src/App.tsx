@@ -14,7 +14,6 @@ import { Blatt, Icon, Meldung, Waehler, melde } from './ui/teile';
 import { Nachsprechen, Sprache, T_SPRACHE, type Satz } from './seiten/Sprache';
 import { holeEntwurf } from './atelier/entwurf';
 import { Korrektur } from './ui/Korrektur';
-import { inVorschau } from './kern/plattform';
 import { Sitzung } from './ui/Sitzung';
 import { Start, T_START } from './seiten/Start';
 import { Schrift, T_SCHRIFT } from './seiten/Schrift';
@@ -46,7 +45,7 @@ export default function App() {
   useEffect(() => { setOrt(ort()); }, [zn]);
   const ab: Ablauf = { sprich: setSatz, uebe: (titel, a, anlegen = true, fertig) => { if (!a.length) { melde('Hier gibt es gerade nichts zu üben.'); return; } setQz(false); setSitz({ titel, a, anlegen, fertig, n: Date.now() }); }, schreibe: setBlatt, quizze: () => setQz(true), drucke: d => { stelle({ druck: { ...VOREIN, ...holeStand().ein.druck, ...d } }); location.hash = 'drucken'; } };
   const link = ([h, t]: string[]) => <a key={h} href={'#' + h} aria-current={seite === h ? 'page' : undefined} className={h === 'drucken' || h === 'einstellungen' ? 'neben' : ''}><Icon n={h} /><span>{t}</span></a>;
-  return <><header className="kopf"><a className="logo" href="#start"><Marke /><span lang="ja">架け橋</span> Kakehashi</a><nav aria-label="Weitere">{inVorschau && <button onClick={() => setKorr('')} aria-label="Korrektur melden"><Icon n="fahne" /></button>}{NAV.slice(5).map(link)}</nav></header><nav className="leiste" aria-label="Bereiche"><a className="logo" href="#start"><Marke /><span lang="ja">架け橋</span> Kakehashi</a>{NAV.map(link)}{inVorschau && <button className="neben" onClick={() => setKorr('')}><Icon n="fahne" /><span>Korrektur</span></button>}</nav>
+  return <><header className="kopf"><a className="logo" href="#start"><Marke /><span lang="ja">架け橋</span> Kakehashi</a><nav aria-label="Weitere"><button onClick={() => setKorr('')} aria-label="Korrektur melden"><Icon n="fahne" /></button>{NAV.slice(5).map(link)}</nav></header><nav className="leiste" aria-label="Bereiche"><a className="logo" href="#start"><Marke /><span lang="ja">架け橋</span> Kakehashi</a>{NAV.map(link)}{true && <button className="neben" onClick={() => setKorr('')}><Icon n="fahne" /><span>Korrektur</span></button>}</nav>
     <main><Suspense fallback={<p className="band">Lädt …</p>}>{seite === 'schrift' ? <Schrift {...ab} teil={teil} /> : seite === 'sprache' ? <Sprache {...ab} teil={teil} /> : seite === 'atelier' ? <Atelier {...ab} teil={teil} /> : seite === 'japan' ? <Japan {...ab} teil={teil} /> : seite === 'drucken' ? <Drucken /> : seite === 'einstellungen' ? <Einstellungen /> : <Start {...ab} teil={teil} />}</Suspense></main>
     {qz && <Quizwahl zu={() => setQz(false)} uebe={ab.uebe} />}{sitz && <Sitzung key={sitz.n} titel={sitz.titel} aufgaben={sitz.a} anlegen={sitz.anlegen} fertig={sitz.fertig} zu={() => setSitz(null)} />}<Suspense fallback={null}>{blatt !== null && <Schreibansicht start={blatt} zu={() => setBlatt(null)} />}</Suspense>{satz && <Nachsprechen z={satz} zu={() => setSatz(null)} />}
     {neu && <div className="update" role="status">Eine neue Version ist bereit. <button onClick={() => neu.postMessage('weiter')}>Neu laden</button></div>}{korr !== null && <Korrektur zusammenhang={korr} zu={() => setKorr(null)} />}<Meldung /></>;

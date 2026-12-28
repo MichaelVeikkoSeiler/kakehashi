@@ -61,3 +61,8 @@
 ## 0.6.3
 
 - **Icon:** «Brücke vor der Sonne» (Variante A, gewählt am 28.12.2026). Quelle ist `tools/icon.py`, es erzeugt SVG, PNG, Maske und `src/ui/Marke.tsx`.
+
+## 0.7.0: Eigene Adresse
+- kakehashi.taktland.ch bei Cyon, Quelle und Auslieferung über das öffentliche Repository `kakehashi`, gleiches Muster wie Steinkiste.
+- Lernstand und Code liegen in `kakehashi-privat` neben dem Webordner und nie bei GitHub.
+- Korrekturen: Die App stellt den Text mit Seite, Gerät und Version zusammen, der Benutzer fügt ihn im Chat ein.

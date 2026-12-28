@@ -17,3 +17,7 @@ Prüfe danach, dass `https://deine-adresse/../kakehashi-privat/daten/stand.json`
 - Vom Lernstand bleiben sieben Tagesstände liegen (`stand-1.json` bis `stand-7.json`).
 - Der API-Schlüssel bleibt auf dem Server und erscheint nie im Browser. `dialoge_pro_tag` begrenzt die Nutzung.
 - Grosse Scans brauchen in PHP `post_max_size` von mindestens 40 MB.
+
+## Aktualisierung über GitHub (ab 0.7.0)
+
+Die Adresse holt neue Versionen selbst ab: `npm run build && python3 tools/stand.py`, committen, nach `main` pushen. `app/` ist die fertige Webapp, `stand.json` die Liste mit Prüfsummen. `api/aktualisieren.php` läuft beim Öffnen der App, tauscht nur geänderte Dateien und fasst `kakehashi-privat` nicht an. Test: `python3 tests/aktualisieren.py`.

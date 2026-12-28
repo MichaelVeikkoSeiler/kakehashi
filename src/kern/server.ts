@@ -9,7 +9,7 @@ const SCHL = 'kakehashi-zugang'; let wort = ''; try { wort = localStorage.getIte
 export interface Lage { an: boolean; t: string; dialog: boolean } let lage: Lage = { an: !!wort, t: '', dialog: false }; const H = new Set<() => void>(); const setze = (x: Partial<Lage>) => { lage = { ...lage, ...x }; H.forEach(h => h()); };
 export const useServer = () => useSyncExternalStore(h => { H.add(h); return () => { H.delete(h); }; }, () => lage);
 const ruf = async (q: string, o: RequestInit = {}) => { const r = await fetch(basis('api/api.php?' + q), { ...o, cache: 'no-store', headers: { 'X-Kakehashi': wort, ...(o.body ? { 'Content-Type': 'application/json' } : {}), ...o.headers } }); if (!r.ok) throw Object.assign(new Error(String(r.status)), { status: r.status }); return r; };
-const TEXT: Record<number, string> = { 401: 'Das Passwort stimmt nicht.', 429: 'Zu viele Versuche. Warte eine Viertelstunde.', 503: 'Der Server ist noch nicht eingerichtet.', 404: 'Unter dieser Adresse liegt kein Kakehashi-Server.', 413: 'Ein Werk ist zu gross für den Server.' };
+const TEXT: Record<number, string> = { 401: 'Der Code stimmt nicht.', 429: 'Zu viele Versuche. Warte eine Viertelstunde.', 503: 'Der Server ist noch nicht eingerichtet.', 404: 'Unter dieser Adresse liegt kein Kakehashi-Server.', 413: 'Ein Werk ist zu gross für den Server.' };
 let laeuft = false, nochmals = false;
 export async function gleicheAb(): Promise<void> {
   if (inVorschau) { await gleicheKontoAb(); return; } if (!wort) return; if (laeuft) { nochmals = true; return; } laeuft = true; setze({ t: 'Gleicht ab …' });
