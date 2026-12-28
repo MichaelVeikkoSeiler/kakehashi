@@ -70,3 +70,8 @@
 ## 0.7.1: Seitenzahlen und Heftrand
 - Mehrseitige Drucke tragen unten in der Mitte klein «2 / 5». Einzelblätter und Registerblätter bleiben ohne Zahl, denn Registerblätter haben schon ihre Nummer.
 - Heftrand für den Ordner: 20 mm, vorne links und auf der Rückseite rechts. «Beidseitig drucken» ist die Vorgabe und lässt sich ausschalten. Lernkarten bleiben mittig, sonst passen Vorder- und Rückseite nicht aufeinander. Registerblätter bekommen leere Rückseiten.
+
+## 0.7.2: Kopfzeile und Grautöne
+- Kein Feld «Name», das Datum nur auf der ersten Seite einer Serie.
+- Graue Linie bis 97 % Helligkeit. «Vorlagen werden immer heller» ist die Vorgabe: von der gewählten Helligkeit bis 96 %.
+- Heftrand neu 22 statt 20 mm.

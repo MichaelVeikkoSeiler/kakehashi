@@ -1,4 +1,4 @@
-import { blattManuskript, blattZeichen, heften, leereRuecken, nummeriere, Seite } from '../src/kern/druck';
+import { ton, blattWoerter, blattManuskript, blattZeichen, heften, leereRuecken, nummeriere, Seite } from '../src/kern/druck';
 import { aussage, deutsch, geht, PERSONEN, VERBEN, type Form } from '../src/inhalt/verben';
 import { verbFragen } from '../src/kern/aufgaben';
 import { LINIEN } from '../src/inhalt/linien';
@@ -133,7 +133,10 @@ describe('Verben', () => {
   it('fragen mit genau drei verschiedenen Antworten', () => { for (const f of [F, [0] as Form[], [3] as Form[]]) for (let i = 0; i < 20; i++) for (const q of verbFragen(VERBEN, PERSONEN, f, 20)) { if (q.art !== 'wahl') throw 0; expect(new Set(q.opt.map(o => o.t)).size).toBe(3); expect(q.opt.filter(o => o.ok)).toHaveLength(1); } expect(geht(v('tai'), PERSONEN[2])).toBe(false); });
 });
 it('Seitenzahlen nur bei mehreren Seiten', () => { const z = (n: number) => nummeriere(Array.from({ length: n }, () => new Seite())).map(s => s.o.map(q => q.t).join()); expect(z(1)).toEqual(['']); expect(z(3)).toEqual(['1 / 3', '2 / 3', '3 / 3']); });
-it('Heftrand: 20 mm vorne links, hinten rechts', () => { const o = { zeilen: 2, spuren: 9, hell: 78, dick: 1.6, nummern: true, folge: true, kalli: 1, umriss: false, gitter: 'kreuz' };
+it('Heftrand: 22 mm vorne links, hinten rechts', () => { const o = { zeilen: 2, spuren: 9, hell: 78, dick: 1.6, nummern: true, folge: true, kalli: 1, umriss: false, gitter: 'kreuz' };
   for (const gr of [12, 15, 18, 20, 25, 30]) for (const s of [heften(blattZeichen([...'あいうえおかきくけこさしすせそ'], { ...o, gr }, 'Probe')), heften(blattManuskript('あ'.repeat(450), { ...o, gr }))]) { expect(s.length).toBeGreaterThan(1);
-    s.forEach((x, i) => { const k = x.o.filter(q => q.a === 'r'), l = Math.min(...k.map(q => q.x), ...x.o.filter(q => q.a === 't' && q.al === 'left' && q.pt > 8).map(q => q.x)), r = Math.max(...k.map(q => q.x + q.b), ...x.o.filter(q => q.a === 'l').map(q => q.x2)); expect(l).toBeGreaterThanOrEqual(i % 2 ? 7.99 : 19.99); expect(r).toBeLessThanOrEqual(i % 2 ? 190.01 : 202.01); }); }
+    s.forEach((x, i) => { const k = x.o.filter(q => q.a === 'r'), l = Math.min(...k.map(q => q.x), ...x.o.filter(q => q.a === 't' && q.al === 'left' && q.pt > 8).map(q => q.x)), r = Math.max(...k.map(q => q.x + q.b), ...x.o.filter(q => q.a === 'l').map(q => q.x2)); expect(l).toBeGreaterThanOrEqual(i % 2 ? 7.99 : 21.99); expect(r).toBeLessThanOrEqual(i % 2 ? 188.01 : 202.01); }); }
   expect(leereRuecken([new Seite(), new Seite()]).length).toBe(4); });
+it('Vorlagen werden heller, Datum nur auf der ersten Seite, kein Name', () => { const o = { gr: 18, zeilen: 2, spuren: 9, hell: 78, dick: 1.6, nummern: false, folge: false, kalli: 1, umriss: false, gitter: 'kreuz', verlauf: true };
+  const t = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(k => parseInt(ton(o, k, 9).slice(1, 3), 16)); expect(t).toEqual([...t].sort((a, b) => a - b)); expect(new Set(t).size).toBe(9); expect(t[8]).toBeLessThan(250); expect(ton({ ...o, verlauf: false }, 5, 9)).toBe(ton(o, 1, 9)); expect(ton({ ...o, hell: 97 }, 9, 9)).toBe(ton({ ...o, hell: 97 }, 1, 9));
+  for (const s of [blattZeichen([...'あいうえおかきくけこさし'], o, 'P'), blattWoerter(Array(14).fill({ l: 'いえ', k: 'いえ', de: 'Haus' }), o, 'P'), blattManuskript('あ'.repeat(300), o)]) { expect(s.length).toBeGreaterThan(1); expect(s.map(x => x.o.filter(q => q.t === 'Datum').length)).toEqual(s.map((_, i) => i ? 0 : 1)); expect(s.some(x => x.o.some(q => q.t === 'Name'))).toBe(false); } });
