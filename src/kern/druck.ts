@@ -12,7 +12,8 @@ const esc = (s: string) => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;
 /* A4-Druck: Seiten sind Listen von Zeichenbefehlen in Millimetern. Vorschau (SVG) und PDF nutzen dieselbe Liste. */
 let PINSEL: Record<string, Pinselpfad> = {};
 export const ladePinsel = async () => { PINSEL = await pinselVorlagen(); };
-const R = 12, ROT = '#dfa79c';
+/* Heftrand: Auf der Vorderseite bleiben links 20 mm frei zum Lochen, auf der Rückseite rechts (siehe heften). */
+const R = 12, H0 = 20, HB = 182, ROT = '#dfa79c';
 export class Seite {
   o: Befehl[] = [];
   linie(x1: number,y1: number,x2: number,y2: number,f='#d2cec6',w=.15,dash?: number[]) { this.o.push({a:'l',x1,y1,x2,y2,f,w,dash}); }
@@ -31,20 +32,20 @@ export class Seite {
     if (art === 'stern') { this.linie(x,y,x+g,y+g,ROT,.12,[1,1]); this.linie(x+g,y,x,y+g,ROT,.12,[1,1]); }
     this.kasten(x,y,g,g);
   }
-  kopf(t: string) { this.text(t, R, 13, 12, '#111', 'left', true); this.text('Name', 118, 13, 8, '#777'); this.linie(127,13.5,160,13.5,'#999'); this.text('Datum', 164, 13, 8, '#777'); this.linie(174,13.5,198,13.5,'#999'); }
+  kopf(t: string) { this.text(t, H0, 13, 12, '#111', 'left', true); this.text('Name', 122, 13, 8, '#777'); this.linie(131,13.5,164,13.5,'#999'); this.text('Datum', 168, 13, 8, '#777'); this.linie(178,13.5,202,13.5,'#999'); }
 }
 const grau = (h: number) => { const v = Math.round(255 * h / 100).toString(16).padStart(2, '0'); return '#' + v + v + v; };
 
 export function blattZeichen(cs: string[], o: Optionen, titel: string) {
-  const g = o.gr, n = Math.floor(186 / g), x0 = (210 - n*g) / 2, seiten: Seite[] = []; let s = new Seite(), y = 999;
-  const G = {f:grau(o.hell), w:o.dick};
+  const g = o.gr, n = Math.floor(HB / g), x0 = H0 + (HB - n*g) / 2, seiten: Seite[] = []; let s = new Seite(), y = 999;
+  const G = {f:grau(o.hell), w:o.dick}, je = Math.min(26, Math.floor((H0 + HB - x0) / 7));
   for (const c of cs) {
-    const st = STR[c]?.length || 0, fg = 7, folge = o.folge ? Math.ceil(st / 26) * 8 + .5 : 0, h = 5 + folge + o.zeilen * g + 3.5;
+    const st = STR[c]?.length || 0, fg = 7, folge = o.folge ? Math.ceil(st / je) * 8 + .5 : 0, h = 5 + folge + o.zeilen * g + 3.5;
     if (y + h > 288) { s = new Seite(); s.kopf(titel); seiten.push(s); y = 20; }
     const a = ART['k:'+c] || ART['j:'+c];
     s.text(a ? (a.typ === 'kana' ? a.de : `${a.de}   ${roma((a.kun || '').split('、')[0]) || ''}`) : '', x0, y + 3.5, 9, '#333');
     y += 5;
-    if (o.folge) { for (let i = 0; i < st; i++) { const fx = x0 + (i % 26) * fg, fy = y + Math.floor(i / 26) * 8; s.zeichen(c, fx, fy, fg, {f:'#c4c9c8', w:3, bis:i}); s.o.push({a:'z', s:[STR[c][i]], x:fx, y:fy, k:fg/109, f:'#c8452e', w:4.5}); } y += folge; }
+    if (o.folge) { for (let i = 0; i < st; i++) { const fx = x0 + (i % je) * fg, fy = y + Math.floor(i / je) * 8; s.zeichen(c, fx, fy, fg, {f:'#c4c9c8', w:3, bis:i}); s.o.push({a:'z', s:[STR[c][i]], x:fx, y:fy, k:fg/109, f:'#c8452e', w:4.5}); } y += folge; }
     for (let z = 0; z < o.zeilen; z++) for (let i = 0; i < n; i++) {
       const x = x0 + i*g, yy = y + z*g; s.zelle(x, yy, g, o.gitter);
       const k = z*n + i; if (k === 0) s.zeichen(c, x+g*.06, yy+g*.06, g*.88, {w:o.dick > 3 ? o.dick : 3.2, nr:o.nummern}); else if (k <= o.spuren) s.zeichen(c, x+g*.06, yy+g*.06, g*.88, G);
@@ -54,7 +55,7 @@ export function blattZeichen(cs: string[], o: Optionen, titel: string) {
   return seiten;
 }
 export function blattWoerter(ws: W[], o: Optionen, titel: string) {
-  const g = Math.min(o.gr, 20), n = Math.floor(186 / g), x0 = (210 - n*g) / 2, seiten: Seite[] = []; let s = new Seite(), y = 999; const G = {f:grau(o.hell), w:o.dick};
+  const g = Math.min(o.gr, 20), n = Math.floor(HB / g), x0 = H0 + (HB - n*g) / 2, seiten: Seite[] = []; let s = new Seite(), y = 999; const G = {f:grau(o.hell), w:o.dick};
   for (const w of ws) for (const t of (w.k && w.k !== w.l ? [w.l, w.k] : [w.l])) {
     const zeile = Math.ceil(t.length / n) || 1; if (y + g*zeile + 11 > 288) { s = new Seite(); s.kopf(titel); seiten.push(s); y = 20; }
     if (t === w.l) { s.text(`${w.de}   (${roma(w.l)})`, x0, y + 3.5, 9, '#333'); y += 5; }
@@ -88,9 +89,9 @@ export function blattKarten(ks: Karte[]) {
   return seiten;
 }
 export function blattKalli(cs: string[], o: Optionen) {
-  const jeSeite = o.kalli, seiten: Seite[] = []; const L: number[] = { 1: [1,1,170], 2: [1,2,132], 4: [2,2,92], 6: [2,3,88] }[jeSeite]!;
+  const jeSeite = o.kalli, seiten: Seite[] = []; const L: number[] = { 1: [1,1,170], 2: [1,2,132], 4: [2,2,90], 6: [2,3,88] }[jeSeite]!;
   for (let p = 0; p < cs.length; p += jeSeite) {
-    const s = new Seite(), [sp, ze, g] = L, x0 = (210-sp*g)/2, y0 = 12 + (270-ze*g)/2;
+    const s = new Seite(), [sp, ze, g] = L, x0 = H0 + (HB-sp*g)/2, y0 = 12 + (270-ze*g)/2;
     cs.slice(p, p+jeSeite).forEach((c, i) => { const sx = sp-1-Math.floor(i/ze), x = x0+sx*g, y = y0+(i%ze)*g; s.zelle(x, y, g, o.gitter === 'leer' ? '' : o.gitter);
       if (o.umriss) s.pinsel(c, x+g*.05, y+g*.05, g*.9, {f:null, rand:grau(Math.min(o.hell, 75)), w:.25}); else s.pinsel(c, x+g*.05, y+g*.05, g*.9, {f:grau(o.hell)}); });
     seiten.push(s);
@@ -98,7 +99,7 @@ export function blattKalli(cs: string[], o: Optionen) {
   return seiten;
 }
 export function blattManuskript(text: string, o: Optionen) { /* Genkō yōshi: senkrecht, von rechts nach links */
-  const g = 13, ab = 4.5, sp = 10, ze = 20, x0 = (210 - sp*(g+ab))/2, y0 = 20, cs = [...text.replace(/[ \n]/g,'')], seiten: Seite[] = [];
+  const g = 13, ab = 4.5, sp = 10, ze = 20, x0 = H0 + (HB - sp*(g+ab))/2, y0 = 20, cs = [...text.replace(/[ \n]/g,'')], seiten: Seite[] = [];
   for (let p = 0; p < Math.max(1, Math.ceil(cs.length/200)); p++) { const s = new Seite(); s.kopf('Manuskriptpapier');
     for (let c = 0; c < sp; c++) for (let r = 0; r < ze; r++) { const x = x0+(sp-1-c)*(g+ab), y = y0+r*g; s.kasten(x,y,g,g,'#c9a59d',.15); if (!r) s.kasten(x+g,y0,ab,g*ze,'#e3cbc5',.12); const z = cs[p*200+c*ze+r]; if (z) { const k = 'ゃゅょっャュョッ。、'.includes(z); s.zeichen(z, x+g*(k ? .2 : .08), y+g*(k ? -.02 : .06), g*.86, {f:grau(o.hell), w:o.dick}); } }
     seiten.push(s); }
@@ -130,6 +131,13 @@ export function blattJahr(cs: string[], gitter: string) {
   const s = new Seite(); cs = cs.slice(0, 4); const M = ['Jan.', 'Feb.', 'März', 'April', 'Mai', 'Juni', 'Juli', 'Aug.', 'Sept.', 'Okt.', 'Nov.', 'Dez.'], g = Math.min(19, 160 / (cs.length * 2)); s.text('Mein Schreibjahr', LINKS, 22, 20, TINTE, 'left', true); s.text('Jahr', 152, 22, 9, '#625d56'); s.linie(161, 22.6, RECHTS, 22.6, '#8d877e'); s.text('Jeden Monat ein Mal, ohne Radieren. Im Dezember siehst du, was sich verändert hat.', LINKS, 30, 9.5, '#625d56');
   for (let h = 0; h < 2; h++) { const x0 = LINKS + h * 90; cs.forEach((c, i) => s.zeichen(c, x0 + i * (g + .6) + g * .2, 37, g * .6, { w: 4, f: KARMIN })); for (let m = 0; m < 6; m++) { const y = 56 + m * 38; s.text(M[h * 6 + m], x0, y - 2, 10, TINTE, 'left', true); s.linie(x0 + 14, y - 1.6, x0 + 40, y - 1.6, '#c3bcb0'); cs.forEach((_, i) => s.zelle(x0 + i * (g + .6), y, g, gitter)); } } return [s];
 }
+
+/** Kleine Seitenzahl unten in der Mitte, zum Beispiel «2 / 5». Einzelblätter bleiben ohne Zahl. */
+export function nummeriere(seiten: Seite[]) { if (seiten.length > 1) seiten.forEach((s, i) => s.text(`${i + 1} / ${seiten.length}`, 105, 291.8, 7, '#8d877e', 'center')); return seiten; }
+/** Beidseitiger Druck: Jede zweite Seite ist eine Rückseite, dort wandert der Heftrand nach rechts. */
+export function heften(seiten: Seite[]) { const dx = 2 * H0 + HB - 210; seiten.forEach((s, i) => { if (i % 2) for (const q of s.o) if (q.a === 'l') { q.x1 -= dx; q.x2 -= dx; } else q.x -= dx; }); return seiten; }
+/** Registerblätter tragen den Reiter am Rand und brauchen eine leere Rückseite. */
+export const leereRuecken = (seiten: Seite[]) => seiten.flatMap(s => [s, new Seite()]);
 
 /* Ausgabe */
 const n2 = (v: number) => +v.toFixed(2);

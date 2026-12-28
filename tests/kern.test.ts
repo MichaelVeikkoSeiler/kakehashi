@@ -1,3 +1,4 @@
+import { blattManuskript, blattZeichen, heften, leereRuecken, nummeriere, Seite } from '../src/kern/druck';
 import { aussage, deutsch, geht, PERSONEN, VERBEN, type Form } from '../src/inhalt/verben';
 import { verbFragen } from '../src/kern/aufgaben';
 import { LINIEN } from '../src/inhalt/linien';
@@ -131,3 +132,8 @@ describe('Verben', () => {
   it('stimmen an schwierigen Stellen', () => { expect(deutsch(v('okimasu'), PERSONEN[3], 0)).toBe('Sie steht früh auf.'); expect(deutsch(v('nemasu'), PERSONEN[0], 3)).toBe('Ich bin nicht früh schlafen gegangen.'); expect(deutsch(v('nomimasu'), PERSONEN[6], 3)).toBe('Ihr habt keinen Tee getrunken.'); expect(deutsch(v('iimasu'), PERSONEN[1], 0)).toBe('Du heisst Tanaka.'); expect(aussage(v('shitteimasu'), 1)[1]).toBe('この 人 を 知りません'); expect(aussage(v('desu'), 3)[1]).toBe('元気 じゃありませんでした'); expect(aussage(v('tai'), 2)[1]).toBe('ラーメン を 食べたかった です'); });
   it('fragen mit genau drei verschiedenen Antworten', () => { for (const f of [F, [0] as Form[], [3] as Form[]]) for (let i = 0; i < 20; i++) for (const q of verbFragen(VERBEN, PERSONEN, f, 20)) { if (q.art !== 'wahl') throw 0; expect(new Set(q.opt.map(o => o.t)).size).toBe(3); expect(q.opt.filter(o => o.ok)).toHaveLength(1); } expect(geht(v('tai'), PERSONEN[2])).toBe(false); });
 });
+it('Seitenzahlen nur bei mehreren Seiten', () => { const z = (n: number) => nummeriere(Array.from({ length: n }, () => new Seite())).map(s => s.o.map(q => q.t).join()); expect(z(1)).toEqual(['']); expect(z(3)).toEqual(['1 / 3', '2 / 3', '3 / 3']); });
+it('Heftrand: 20 mm vorne links, hinten rechts', () => { const o = { zeilen: 2, spuren: 9, hell: 78, dick: 1.6, nummern: true, folge: true, kalli: 1, umriss: false, gitter: 'kreuz' };
+  for (const gr of [12, 15, 18, 20, 25, 30]) for (const s of [heften(blattZeichen([...'あいうえおかきくけこさしすせそ'], { ...o, gr }, 'Probe')), heften(blattManuskript('あ'.repeat(450), { ...o, gr }))]) { expect(s.length).toBeGreaterThan(1);
+    s.forEach((x, i) => { const k = x.o.filter(q => q.a === 'r'), l = Math.min(...k.map(q => q.x), ...x.o.filter(q => q.a === 't' && q.al === 'left' && q.pt > 8).map(q => q.x)), r = Math.max(...k.map(q => q.x + q.b), ...x.o.filter(q => q.a === 'l').map(q => q.x2)); expect(l).toBeGreaterThanOrEqual(i % 2 ? 7.99 : 19.99); expect(r).toBeLessThanOrEqual(i % 2 ? 190.01 : 202.01); }); }
+  expect(leereRuecken([new Seite(), new Seite()]).length).toBe(4); });
