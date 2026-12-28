@@ -82,3 +82,6 @@
 ## 0.7.4: Zwei Reihen pro Blatt
 - Der Schalter aus 0.7.3 ist wieder weg. Stattdessen druckt man zwei Kana-Reihen auf ein Blatt, vorne die eine, hinten die andere. Jede Reihe beginnt auf einer neuen Seite. Einzelne Reihen bleiben wählbar.
 - Die Registerblätter für Kana führen dieselben Paare.
+
+## 0.7.5: Mehr Luft
+- 2 mm mehr Abstand zwischen den Zeichen, äusserer Rand 12 statt 8 mm. Die Kästchen passen sich leicht an (18 wird 17,6 mm), damit zehn pro Zeile bleiben und fünf Zeichen auf eine Seite gehen.
