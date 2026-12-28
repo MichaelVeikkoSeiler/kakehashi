@@ -57,3 +57,7 @@
 ## 0.6.2
 
 - **Trockener Pinsel:** Jede der 72 Borsten zieht eine eigene, weich gerandete Spur in Strichrichtung, mit eigenem Tuschevorrat und versetztem Wechsel. Vorher wechselten alle gleichzeitig, das gab Querrisse. Züge laufen als Bogen durch die Messpunkte. Der Regler beginnt bei 0,25.
+
+## 0.6.3
+
+- **Icon:** «Brücke vor der Sonne» (Variante A, gewählt am 28.12.2026). Quelle ist `tools/icon.py`, es erzeugt SVG, PNG, Maske und `src/ui/Marke.tsx`.
