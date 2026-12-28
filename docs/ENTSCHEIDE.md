@@ -78,3 +78,7 @@
 
 ## 0.7.3: Beginn auf einer Rückseite
 - Schalter «Beginnt auf einer Rückseite»: Seite 1 hat den Heftrand rechts. Er gilt nur für den Moment und wird nicht gespeichert.
+
+## 0.7.4: Zwei Reihen pro Blatt
+- Der Schalter aus 0.7.3 ist wieder weg. Stattdessen druckt man zwei Kana-Reihen auf ein Blatt, vorne die eine, hinten die andere. Jede Reihe beginnt auf einer neuen Seite. Einzelne Reihen bleiben wählbar.
+- Die Registerblätter für Kana führen dieselben Paare.

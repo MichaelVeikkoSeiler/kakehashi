@@ -25,7 +25,7 @@ import { lektion } from '../src/kern/aufgaben';
 import { fuege, zerlege } from '../src/kern/konto';
 import { zip } from '../src/kern/zip';
 import { moren } from '../src/kern/umschrift';
-import { alle, ART } from '../src/kern/karten';
+import { alle, ART, auswahl } from '../src/kern/karten';
 import { pruefe, quiz, wahl } from '../src/kern/aufgaben';
 import { faellig, inTagen, naechster, serie, sitztFest, tag } from '../src/kern/lernsystem';
 import { leer, lies, vereine } from '../src/kern/stand';
@@ -140,4 +140,5 @@ it('Heftrand: 22 mm vorne links, hinten rechts', () => { const o = { zeilen: 2, 
 it('Vorlagen werden heller, Datum nur auf der ersten Seite, kein Name', () => { const o = { gr: 18, zeilen: 2, spuren: 9, hell: 78, dick: 1.6, nummern: false, folge: false, kalli: 1, umriss: false, gitter: 'kreuz', verlauf: true };
   const t = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(k => parseInt(ton(o, k, 9).slice(1, 3), 16)); expect(t).toEqual([...t].sort((a, b) => a - b)); expect(new Set(t).size).toBe(9); expect(t[8]).toBeLessThan(250); expect(ton({ ...o, verlauf: false }, 5, 9)).toBe(ton(o, 1, 9)); expect(ton({ ...o, hell: 97 }, 9, 9)).toBe(ton({ ...o, hell: 97 }, 1, 9));
   for (const s of [blattZeichen([...'あいうえおかきくけこさし'], o, 'P'), blattWoerter(Array(14).fill({ l: 'いえ', k: 'いえ', de: 'Haus' }), o, 'P'), blattManuskript('あ'.repeat(300), o)]) { expect(s.length).toBeGreaterThan(1); expect(s.map(x => x.o.filter(q => q.t === 'Datum').length)).toEqual(s.map((_, i) => i ? 0 : 1)); expect(s.some(x => x.o.some(q => q.t === 'Name'))).toBe(false); } });
-it('Heftrand, wenn der Druck auf einer Rückseite beginnt', () => { const x = (b: boolean, r: boolean) => heften(Array.from({ length: 3 }, () => { const s = new Seite(); s.text('a', 22, 9); return s; }), b, r).map(s => s.o[0].x); expect(x(true, false)).toEqual([22, 8, 22]); expect(x(true, true)).toEqual([8, 22, 8]); expect(x(false, false)).toEqual([22, 22, 22]); expect(x(false, true)).toEqual([8, 8, 8]); });
+it('Zwei Reihen ergeben ein Blatt', () => { expect(auswahl('h:a+ka').map(k => k.ja).join('')).toBe('あいうえおかきくけこ'); expect(auswahl('k:pa+pa').length).toBe(10); expect(auswahl('h+').length).toBeGreaterThan(60);
+  const o = { gr: 12, zeilen: 1, spuren: 9, hell: 78, dick: 1.6, nummern: false, folge: false, kalli: 1, umriss: false, gitter: 'kreuz' }; expect(blattZeichen([...'あいうえおかきくけこ'], o, 'P').length).toBe(1); expect(blattZeichen([...'あいうえおかきくけこ'], o, 'P', [5]).length).toBe(2); });

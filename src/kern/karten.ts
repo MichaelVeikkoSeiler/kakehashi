@@ -27,9 +27,9 @@ export const klang = (a: Karte) => a.typ === 'kanji' ? a.bsp!.k : a.ja;
 export const GRUNDREIHEN = ['a', 'ka', 'sa', 'ta', 'na', 'ha', 'ma', 'ya', 'ra', 'wa'];
 export const wegKarten = (w: string[]): Karte[] => w[1] === 'j' ? alle().filter(k => k.g === w[2]) : alle().filter(k => k.typ === 'kana' && k.art === w[1] && w[2].split(' ').includes(k.r!));
 export { WEG };
-/** Auswahl wie h:a, h:*, h+, j:Essen, j+, w:Garten, w:Alle */
+/** Auswahl wie h:a, h:a+ka, h:*, h+, j:Essen, j+, w:Garten, w:Alle */
 export function auswahl(i: string): Karte[] {
-  const a = i[0], b = i.slice(2);
+  const a = i[0], b = i.slice(2); if (/^[hk]:.+\+/.test(i)) return b.split('+').flatMap(r => auswahl(`${a}:${r}`));
   if (a === 'e') return alle().filter(k => k.etappe === +b);
   if (a === 'w') return alle().filter(k => k.typ === 'wort' && (b === 'Alle' || k.t === b));
   if (a === 'j') return alle().filter(k => k.typ === 'kanji' && (i === 'j+' || k.g === b));

@@ -41,12 +41,13 @@ const grau = (h: number) => { const v = Math.round(255 * h / 100).toString(16).p
 export const ton = (o: Optionen, k: number, n: number) => grau(o.verlauf && n > 1 ? o.hell + (Math.max(HELLSTE, o.hell) - o.hell) * (k - 1) / (n - 1) : o.hell);
 export const HELLSTE = 96;
 
-export function blattZeichen(cs: string[], o: Optionen, titel: string) {
+/** neu = An diesen Stellen beginnt eine neue Seite, damit jede Kana-Reihe ihre eigene Seite hat. */
+export function blattZeichen(cs: string[], o: Optionen, titel: string, neu: number[] = []) {
   const g = o.gr, n = Math.floor(HB / g), x0 = H0 + (HB - n*g) / 2, seiten: Seite[] = []; let s = new Seite(), y = 999;
   const G = (k: number) => ({ f: ton(o, k, Math.min(o.spuren, o.zeilen * n - 1)), w: o.dick }), je = Math.min(26, Math.floor((H0 + HB - x0) / 7));
-  for (const c of cs) {
+  for (const [nr, c] of cs.entries()) {
     const st = STR[c]?.length || 0, fg = 7, folge = o.folge ? Math.ceil(st / je) * 8 + .5 : 0, h = 5 + folge + o.zeilen * g + 3.5;
-    if (y + h > 288) { s = new Seite(); s.kopf(titel, !seiten.length); seiten.push(s); y = 20; }
+    if (y + h > 288 || neu.includes(nr)) { s = new Seite(); s.kopf(titel, !seiten.length); seiten.push(s); y = 20; }
     const a = ART['k:'+c] || ART['j:'+c];
     s.text(a ? (a.typ === 'kana' ? a.de : `${a.de}   ${roma((a.kun || '').split('、')[0]) || ''}`) : '', x0, y + 3.5, 9, '#333');
     y += 5;
@@ -139,8 +140,8 @@ export function blattJahr(cs: string[], gitter: string) {
 
 /** Kleine Seitenzahl unten in der Mitte, zum Beispiel «2 / 5». Einzelblätter bleiben ohne Zahl. */
 export function nummeriere(seiten: Seite[]) { if (seiten.length > 1) seiten.forEach((s, i) => s.text(`${i + 1} / ${seiten.length}`, 105, 291.8, 7, '#8d877e', 'center')); return seiten; }
-/** Beidseitiger Druck: Jede zweite Seite ist eine Rückseite, dort wandert der Heftrand nach rechts. rueck = Die erste Seite kommt auf eine Rückseite. */
-export function heften(seiten: Seite[], beidseitig = true, rueck = false) { const dx = 2 * H0 + HB - 210; seiten.forEach((s, i) => { if (beidseitig ? (i + +rueck) % 2 : rueck) for (const q of s.o) if (q.a === 'l') { q.x1 -= dx; q.x2 -= dx; } else q.x -= dx; }); return seiten; }
+/** Beidseitiger Druck: Jede zweite Seite ist eine Rückseite, dort wandert der Heftrand nach rechts. */
+export function heften(seiten: Seite[]) { const dx = 2 * H0 + HB - 210; seiten.forEach((s, i) => { if (i % 2) for (const q of s.o) if (q.a === 'l') { q.x1 -= dx; q.x2 -= dx; } else q.x -= dx; }); return seiten; }
 /** Registerblätter tragen den Reiter am Rand und brauchen eine leere Rückseite. */
 export const leereRuecken = (seiten: Seite[]) => seiten.flatMap(s => [s, new Seite()]);
 
