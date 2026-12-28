@@ -85,3 +85,6 @@
 
 ## 0.7.5: Mehr Luft
 - 2 mm mehr Abstand zwischen den Zeichen, äusserer Rand 12 statt 8 mm. Die Kästchen passen sich leicht an (18 wird 17,6 mm), damit zehn pro Zeile bleiben und fünf Zeichen auf eine Seite gehen.
+
+## 0.7.6: Quiz mit Reihenauswahl
+- Hiragana und Katakana lassen sich im Quiz nach Reihen an- und abwählen. Die Wahl bleibt gespeichert und gilt auf allen Geräten. Falsche Antworten kommen aus denselben Reihen. Kleine Auswahlen laufen mehrmals durch.

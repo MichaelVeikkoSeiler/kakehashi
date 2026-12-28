@@ -13,7 +13,7 @@ export type Bereich = 'kultur' | 'geschichte' | 'bahn';
 /** Von Claude geschriebenes Thema. links = Quellen mit Adresse, zeit = entstanden am. */
 export interface Thema extends Artikel { bereich: Bereich; links: { t: string; u: string }[]; zeit: number; weg?: boolean }
 export type Stimme = 'referenz' | 'claude' | 'geraet';
-export interface Einstellungen { umschrift: boolean; tempo: number; ziel: number; thema: 'auto' | 'hell' | 'dunkel'; spracheErlaubt: boolean; links: boolean; nurStift: boolean; neigung: boolean; druck: Record<string, unknown>; sicherung: number; stimme: Stimme; nachschub: boolean; klaenge: 'aus' | 'leise' | 'normal'; t: number }
+export interface Einstellungen { umschrift: boolean; tempo: number; ziel: number; thema: 'auto' | 'hell' | 'dunkel'; spracheErlaubt: boolean; links: boolean; nurStift: boolean; neigung: boolean; druck: Record<string, unknown>; quiz: Record<string, string>; sicherung: number; stimme: Stimme; nachschub: boolean; klaenge: 'aus' | 'leise' | 'normal'; t: number }
 export interface Stand { version: 1; karten: Record<string, Kartenstand>; tage: Record<string, number>; eigene: Record<string, EigenesWort>; ein: Einstellungen; kurse: Record<string, number>; wegWerke: Record<string, number>; themen: Record<string, Thema>; orte: Record<string, Lernstand> }
 /** p: x, y (Anteil der Blattbreite), Druck 0–1, Zeit in ms, Neigung 0–1 */
 export type Punkt = [number, number, number, number, number];

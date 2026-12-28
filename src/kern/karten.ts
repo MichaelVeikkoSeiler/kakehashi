@@ -24,6 +24,8 @@ export const KANJIGRUPPEN = [...new Set(KANJI.map(k => k.g))];
 export const THEMEN = [...new Set(Object.values(FEST).filter(k => k.typ === 'wort').map(k => k.t!))];
 /** Text für Ton und Tonhöhe: Kanji sichern die richtige Betonung. */
 export const klang = (a: Karte) => a.typ === 'kanji' ? a.bsp!.k : a.ja;
+/** Name jeder Kana-Reihe, in der üblichen Ordnung. */
+export const REIHEN: Record<string, string> = { a: 'Vokale', ka: 'K', sa: 'S', ta: 'T', na: 'N', ha: 'H', ma: 'M', ya: 'Y', ra: 'R', wa: 'W, N', ga: 'G', za: 'Z', da: 'D', ba: 'B', pa: 'P' };
 export const GRUNDREIHEN = ['a', 'ka', 'sa', 'ta', 'na', 'ha', 'ma', 'ya', 'ra', 'wa'];
 export const wegKarten = (w: string[]): Karte[] => w[1] === 'j' ? alle().filter(k => k.g === w[2]) : alle().filter(k => k.typ === 'kana' && k.art === w[1] && w[2].split(' ').includes(k.r!));
 export { WEG };

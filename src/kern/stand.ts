@@ -2,7 +2,7 @@ import type { Einstellungen, Kartenstand, Lernstand, Stand, Thema } from './type
 import { KOENNEN } from './typen';
 import { DECKEL_WAHL } from './lernsystem';
 
-export const EIN: Einstellungen = { umschrift: true, tempo: .85, ziel: 20, thema: 'auto', spracheErlaubt: false, links: false, nurStift: false, neigung: true, druck: {}, sicherung: 0, stimme: 'referenz', nachschub: true, klaenge: 'leise', t: 0 };
+export const EIN: Einstellungen = { umschrift: true, tempo: .85, ziel: 20, thema: 'auto', spracheErlaubt: false, links: false, nurStift: false, neigung: true, druck: {}, quiz: {}, sicherung: 0, stimme: 'referenz', nachschub: true, klaenge: 'leise', t: 0 };
 export const leer = (): Stand => ({ version: 1, karten: {}, tage: {}, eigene: {}, ein: { ...EIN }, kurse: {}, wegWerke: {}, themen: {}, orte: {} });
 const schluessel = (a: object = {}, b: object = {}) => new Set([...Object.keys(a), ...Object.keys(b)]);
 
