@@ -8,7 +8,7 @@ export const PERSONEN: Person[] = [
   { k: '私', l: 'わたし', de: 'Ich', name: 'ich', p: 0, hinweis: 'Passt immer, für Frauen und Männer. Im Alltag lässt man es meist weg.' },
   { k: 'あなた', l: 'あなた', de: 'Du', name: 'du', p: 1, hinweis: 'Klingt oft zu direkt. Sag lieber den Namen mit さん oder lass die Anrede weg.' },
   { k: '彼', l: 'かれ', de: 'Er', name: 'er', p: 2, hinweis: 'Heisst auch «mein Freund» im Sinn von Partner.' },
-  { k: '彼女', l: 'かのじょ', de: 'Sie', name: 'sie (eine Frau)', p: 2, hinweis: 'Heisst auch «meine Freundin» im Sinn von Partnerin.' },
+  { k: '彼女', l: 'かのじょ', de: 'Sie', name: 'sie (Frau)', p: 2, hinweis: 'Heisst auch «meine Freundin» im Sinn von Partnerin.' },
   { k: '山田さん', l: 'やまださん', de: 'Yamada-san', name: 'Yamada-san', p: 2, hinweis: 'So sprichst du über andere und auch mit ihnen: Name plus さん. Das ist der natürlichste Weg.' },
   { k: '私たち', l: 'わたしたち', de: 'Wir', name: 'wir', p: 3, hinweis: '私 plus たち für die Mehrzahl.' },
   { k: 'みなさん', l: 'みなさん', de: 'Ihr', name: 'ihr', p: 4, hinweis: 'Wörtlich «alle zusammen», höfliche Anrede für eine Gruppe.' },
