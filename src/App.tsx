@@ -2,7 +2,9 @@ import { Marke } from './ui/Marke';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import type { Aufgabe, QuizArt } from './kern/aufgaben';
 import { kulturFrage, quiz } from './kern/aufgaben';
-import { ART, GRUNDREIHEN, KANJIGRUPPEN, REIHEN, THEMEN, auswahl } from './kern/karten';
+import { ART, GRUNDREIHEN, KANJIGRUPPEN, REIHEN, THEMEN, auswahl, klang } from './kern/karten';
+import type { Karte } from './kern/typen';
+import { roma } from './kern/umschrift';
 import { mische } from './kern/lernsystem';
 import { holeStand, stelle, useStand } from './kern/speicher';
 import { ETAPPEN } from './inhalt/etappen';
@@ -10,7 +12,7 @@ import { BAHN } from './inhalt/eisenbahn';
 import { GESCHICHTE } from './inhalt/geschichte';
 import { SHODO } from './inhalt/shodo';
 import { KULTUR } from './inhalt/kultur';
-import { Blatt, Icon, Meldung, Waehler, melde } from './ui/teile';
+import { Blatt, Icon, Ja, Meldung, Waehler, melde, vorlesen, vorlesenFolge } from './ui/teile';
 import { Nachsprechen, Sprache, T_SPRACHE, type Satz } from './seiten/Sprache';
 import { holeEntwurf } from './atelier/entwurf';
 import { Korrektur } from './ui/Korrektur';
@@ -34,14 +36,22 @@ function Reihenwahl({ art, r, setze }: { art: string; r: string[]; setze: (r: st
   const alle = Object.keys(REIHEN), knopf = (k: string) => { const an = r.includes(k), n = REIHEN[k]; return <button type="button" key={k} aria-pressed={an} aria-label={k === 'a' ? n : 'Reihe ' + n} onClick={() => setze(alle.filter(x => x === k ? !an : r.includes(x)))}><span lang="ja">{auswahl(`${art}:${k}`)[0].ja}</span>{n}</button>; };
   return <div className="reihenwahl" role="group" aria-label="Reihen"><p>Grundzeichen</p><div>{GRUNDREIHEN.map(knopf)}</div><p>Mit Zusatzzeichen <span lang="ja">゛゜</span></p><div>{alle.filter(k => !GRUNDREIHEN.includes(k)).map(knopf)}</div><div className="reihe"><button type="button" onClick={() => setze(GRUNDREIHEN)}>Alle Grundzeichen</button><button type="button" onClick={() => setze(alle)}>Alle Reihen</button><button type="button" onClick={() => setze([])}>Keine</button></div></div>;
 }
+/** Alles aus der gewählten Auswahl auf einen Blick, zum Einprägen vor den Fragen. Antippen spricht vor. */
+function Uebersicht({ ks }: { ks: Karte[] }) {
+  if (ks[0]?.typ !== 'kana') return <ul className="ueberblick woerter">{ks.map(k => <li key={k.id}><button type="button" onClick={() => vorlesen(klang(k))}><Ja>{k.ja}</Ja><span>{k.de}<small>{roma(k.l)}</small></span></button></li>)}</ul>;
+  const reihen = Object.keys(REIHEN).map(r => ks.filter(k => k.r === r)).filter(x => x.length);
+  return <>{reihen.map(z => <div key={z[0].r} className="ueberblick">{z.map(k => <button type="button" key={k.id} aria-label={`${k.de} anhören`} onClick={() => vorlesen(klang(k))}><Ja>{k.ja}</Ja>{k.de}</button>)}<button type="button" className="reihenton" aria-label="Ganze Reihe anhören" onClick={() => vorlesenFolge(z.map(klang))}><Icon n="ton" /></button></div>)}</>;
+}
 function Quizwahl({ zu, uebe }: { zu: () => void; uebe: Ablauf['uebe'] }) {
-  const zn = useZeichnen(), [w, setW] = useState(() => { const s = holeStand(), g = { i: 'h', a: 'gemischt', n: '10', ...s.ein.quiz }; if (!zn && g.a === 'schreiben') g.a = 'gemischt'; return g; }), kana = w.i === 'h' || w.i === 'k';
+  const zn = useZeichnen(), [w, setW] = useState(() => { const s = holeStand(), g = { i: 'h', a: 'gemischt', n: 'alle', ...s.ein.quiz }; if (!zn && g.a === 'schreiben') g.a = 'gemischt'; return g; }), kana = w.i === 'h' || w.i === 'k';
   /* Ohne eigene Wahl sind die Reihen an, aus denen du schon etwas gelernt hast, sonst nur die Vokale. */
-  const [r, setR] = useState(() => { const s = holeStand(), v = (s.ein.quiz.r ?? '').split('+').filter(x => x in REIHEN); if (v.length) return v; const g = Object.keys(REIHEN).filter(x => auswahl('h:' + x).some(k => s.karten[k.id])); return g.length ? g : ['a']; }), zeichen = kana && r.length ? auswahl(`${w.i}:${r.join('+')}`) : [];
-  const los = () => { if (kana && !r.length) return; stelle({ quiz: { ...w, r: r.join('+') } }); const n = +w.n; if (w.i === 'kultur') { uebe('Kulturwissen', mische([...KULTUR, ...GESCHICHTE, ...BAHN, ...SHODO, ...Object.values(holeStand().themen).filter(t => !t.weg)].flatMap(k => k.q)).slice(0, n).map(kulturFrage)); return; }
-    const a = quiz(w.i === 'gelernt' ? Object.keys(holeStand().karten).map(x => ART[x]).filter(Boolean) : kana ? zeichen : auswahl(w.i), w.a as QuizArt, n); if (!a.length) { melde('Für diese Auswahl gibt es keine Aufgaben.'); return; } uebe('Quiz', a, false); };
-  return <Blatt name="Quiz" zu={zu} kopf={<h2>Quiz</h2>}><form className="stapel breit" onSubmit={e => { e.preventDefault(); los(); }}><label>Inhalt<Waehler value={w.i} onChange={e => setW({ ...w, i: e.target.value })} opt={[['Zeichen', [['h', 'Hiragana'], ['k', 'Katakana'], ['j+', 'Kanji, alle'], ...KANJIGRUPPEN.map(g => ['j:' + g, 'Kanji: ' + g] as [string, string])]], ['Wörter', [['w:Alle', 'Alle Wörter'], ...ETAPPEN.map(e => ['e:' + e.n, `Etappe ${e.n}: ${e.titel}`] as [string, string]), ...THEMEN.map(t => ['w:' + t, t] as [string, string])]], ['Anderes', [['gelernt', 'Nur Gelerntes'], ['kultur', 'Kulturwissen']]]]} /></label>{kana && <Reihenwahl art={w.i} r={r} setze={setR} />}
-    <label>Aufgabe<Waehler value={w.a} onChange={e => setW({ ...w, a: e.target.value })} opt={[['gemischt', 'Gemischt'], ['lesen', 'Japanisch zu Deutsch'], ['finden', 'Deutsch zu Japanisch'], ['hoeren', 'Hören'], ['tippen', 'Umschrift tippen'], ['karten', 'Lernkarten umdrehen'], ...(zn ? [['schreiben', 'Von Hand schreiben']] as [string, string][] : [])]} /></label><label>Anzahl<Waehler value={w.n} onChange={e => setW({ ...w, n: e.target.value })} opt={[['10', '10'], ['20', '20'], ['40', '40']]} /></label><button className="haupt" disabled={kana && !r.length}>{!kana ? 'Starten' : r.length ? `Starten mit ${zeichen.length} Zeichen` : 'Wähle mindestens eine Reihe'}</button></form></Blatt>;
+  const [r, setR] = useState(() => { const s = holeStand(), v = (s.ein.quiz.r ?? '').split('+').filter(x => x in REIHEN); if (v.length) return v; const g = Object.keys(REIHEN).filter(x => auswahl('h:' + x).some(k => s.karten[k.id])); return g.length ? g : ['a']; }), zeichen = kana && r.length ? auswahl(`${w.i}:${r.join('+')}`) : [], [schau, setSchau] = useState(false);
+  const kultur = () => [...KULTUR, ...GESCHICHTE, ...BAHN, ...SHODO, ...Object.values(holeStand().themen).filter(t => !t.weg)].flatMap(k => k.q), topf = w.i === 'kultur' ? [] : w.i === 'gelernt' ? Object.keys(holeStand().karten).map(x => ART[x]).filter(Boolean) : kana ? zeichen : auswahl(w.i), menge = w.i === 'kultur' ? kultur().length : topf.length;
+  const los = () => { if (kana && !r.length) return; stelle({ quiz: { ...w, r: r.join('+') } }); const n = w.n === 'alle' ? menge : +w.n; if (w.i === 'kultur') { uebe('Kulturwissen', mische(kultur()).slice(0, n).map(kulturFrage)); return; }
+    const a = quiz(topf, w.a as QuizArt, n); if (!a.length) { melde('Für diese Auswahl gibt es keine Aufgaben.'); return; } uebe('Quiz', a, false); };
+  if (schau) return <Blatt key="schau" name="Übersicht" zu={zu} kopf={<h2>Zuerst ansehen</h2>}><div className="stapel breit"><p className="leise">Tippe auf ein Feld, dann hörst du es. Sprich laut nach.</p><Uebersicht ks={topf} /><div className="reihe schauknopf"><button type="button" onClick={() => setSchau(false)}>Zurück</button><button type="button" className="haupt" onClick={los}>Quiz starten</button></div></div></Blatt>;
+  return <Blatt key="wahl" name="Quiz" zu={zu} kopf={<h2>Quiz</h2>}><form className="stapel breit" onSubmit={e => { e.preventDefault(); los(); }}><label>Inhalt<Waehler value={w.i} onChange={e => setW({ ...w, i: e.target.value })} opt={[['Zeichen', [['h', 'Hiragana'], ['k', 'Katakana']]], ['Kanji', [['j+', 'Alle Kanji'], ...KANJIGRUPPEN.map(g => ['j:' + g, 'Kanji: ' + g] as [string, string])]], ['Wörter', [['w:Alle', 'Alle Wörter'], ...ETAPPEN.map(e => ['e:' + e.n, `Etappe ${e.n}: ${e.titel}`] as [string, string]), ...THEMEN.map(t => ['w:' + t, t] as [string, string])]], ['Anderes', [['gelernt', 'Nur Gelerntes'], ['kultur', 'Kulturwissen']]]]} /></label>{kana && <Reihenwahl art={w.i} r={r} setze={setR} />}
+    <label>Aufgabe<Waehler value={w.a} onChange={e => setW({ ...w, a: e.target.value })} opt={[['gemischt', 'Gemischt'], ['lesen', 'Japanisch zu Deutsch'], ['finden', 'Deutsch zu Japanisch'], ['hoeren', 'Hören'], ['tippen', 'Umschrift tippen'], ['karten', 'Lernkarten umdrehen'], ...(zn ? [['schreiben', 'Von Hand schreiben']] as [string, string][] : [])]} /></label><div role="group" aria-label="Anzahl Fragen" className="anzahl"><p>Anzahl Fragen</p><div className="reihe">{[['alle', menge ? `Jedes einmal (${menge})` : 'Jedes einmal'], ['10', '10'], ['20', '20'], ['40', '40']].map(([k, t]) => <button type="button" key={k} aria-pressed={w.n === k} onClick={() => setW({ ...w, n: k })}>{t}</button>)}</div></div><div className="reihe schauknopf">{w.i !== 'kultur' && menge > 0 && <button type="button" onClick={() => setSchau(true)}>Zuerst ansehen</button>}<button className="haupt" disabled={kana && !r.length}>{!kana ? 'Starten' : r.length ? 'Starten' : 'Wähle eine Reihe'}</button></div></form></Blatt>;
 }
 export default function App() {
   const zn = useZeichnen();

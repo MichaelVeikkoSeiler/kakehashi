@@ -1,0 +1,17 @@
+"""Kompakte Auswahl auf dem Handy. python3 tests/auswahl.py (vorher npm run build)"""
+import asyncio, os, subprocess, sys, time
+from playwright.async_api import async_playwright
+O = os.environ.get('BILDER', '/tmp/'); F = []
+def gut(b, t): print(('ok   ' if b else 'FEHLER ') + t); b or F.append(t)
+S = subprocess.Popen([sys.executable, '-m', 'http.server', '4186', '-d', 'dist'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1); U = 'http://localhost:4186/'
+async def main():
+  async with async_playwright() as p:
+    b = await p.chromium.launch(); c = await b.new_context(viewport={'width': 360, 'height': 740}, has_touch=True, is_mobile=True, device_scale_factor=2); c.set_default_timeout(6000); g = await c.new_page(); g.on('pageerror', lambda e: gut(False, str(e)))
+    await g.goto(U); await g.click('button:text-is("Quiz")'); await g.click('.kurzwahl >> nth=0'); await g.wait_for_timeout(300); await g.screenshot(path=O + 'a1.png'); gut(await g.locator('select').count() == 0, 'Keine Systemliste')
+    gut(await g.locator('.auswahl button:has-text("Kalligrafie")').first.is_visible(), 'Zeichen und Kanji auf einen Blick'); await g.click('.auswahl button:text-is("Zahlen") >> nth=0'); await g.wait_for_timeout(200); gut(await g.locator('.auswahl').count() == 0 and await g.inner_text('.kurzwahl >> nth=0') == 'Kanji: Zahlen' and await g.locator('dialog').count() == 1, 'Wahl übernommen, Quiz bleibt offen')
+    await g.click('.kurzwahl >> nth=1'); await g.wait_for_timeout(200); await g.screenshot(path=O + 'a2.png'); await g.keyboard.press('Escape'); await g.wait_for_timeout(200); gut(await g.locator('dialog').count() == 1, 'Zurück schliesst nur die Auswahl'); await g.click('.kurzwahl >> nth=1'); await g.wait_for_timeout(200); await g.mouse.click(180, 40); await g.wait_for_timeout(200); gut(await g.locator('dialog').count() == 1, 'Tippen daneben schliesst'); await g.click('dialog >> text=Zuerst ansehen'); await g.wait_for_timeout(300); gut(await g.locator('.ueberblick li').count() > 5, 'Übersicht für Kanji'); await g.screenshot(path=O + 'a5.png'); await g.click('text=Zurück')
+    await g.click('.kurzwahl >> nth=0'); await g.click('.auswahl button:text-is("Hiragana")'); await g.click('[aria-label="Reihe K"]'); await g.wait_for_timeout(200); await g.screenshot(path=O + 'a6.png'); gut(await g.locator('text=Jedes einmal (10)').count() == 1, 'Jedes einmal zählt mit'); await g.click('text=Zuerst ansehen'); await g.wait_for_timeout(300); gut(await g.locator('.ueberblick button:not(.reihenton)').count() == 10, 'Übersicht für zwei Reihen'); await g.screenshot(path=O + 'a7.png'); await g.click('.ueberblick button >> nth=1'); await g.click('text=Quiz starten'); await g.wait_for_selector('.aufgabe'); gut(await g.locator('dialog').count() == 1, 'Quiz startet aus der Übersicht'); await g.goto(U + '#start'); await g.reload(); await g.wait_for_timeout(400); await g.screenshot(path=O + 'a8.png')
+    await g.goto(U + '#drucken'); await g.reload(); await g.wait_for_selector('.seiten svg'); await g.click('.kurzwahl >> nth=1'); await g.wait_for_timeout(300); await g.screenshot(path=O + 'a3.png'); await g.click('.auswahl button:text-is("Reihen S und T") >> nth=0'); await g.wait_for_timeout(500); gut('Reihen S und T' in await g.inner_text('.seiten'), 'Drucken übernimmt die Wahl'); await g.click('.kurzwahl >> nth=2'); await g.wait_for_timeout(200); await g.screenshot(path=O + 'a4.png'); await b.close()
+try: asyncio.run(main())
+finally: S.terminate()
+print('Fehler:', len(F)); sys.exit(bool(F))

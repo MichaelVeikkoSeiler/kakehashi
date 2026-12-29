@@ -88,3 +88,7 @@
 
 ## 0.7.6: Quiz mit Reihenauswahl
 - Hiragana und Katakana lassen sich im Quiz nach Reihen an- und abwählen. Die Wahl bleibt gespeichert und gilt auf allen Geräten. Falsche Antworten kommen aus denselben Reihen. Kleine Auswahlen laufen mehrmals durch.
+
+## 0.7.7: Kompakte Auswahl auf dem Handy
+- Android zeigt Auswahlfelder als bildschirmfüllende Liste, das lässt sich nicht gestalten. `Waehler` öffnet dort ein eigenes Blatt von unten mit kleinen Knöpfen. Laptop und iPad behalten das Systemmenü.
+- Quiz: «Jedes einmal» stellt so viele Fragen, wie Zeichen gewählt sind. «Zuerst ansehen» zeigt alle gewählten Zeichen mit Umschrift und Ton.

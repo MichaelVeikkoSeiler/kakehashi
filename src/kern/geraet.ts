@@ -12,3 +12,5 @@ export const zeichenWahl = () => wahl;
 export function setzeZeichnen(w: Zeichnen) { wahl = w; try { w === 'auto' ? localStorage.removeItem(K) : localStorage.setItem(K, w); } catch { /* gilt bis zum Neuladen */ } H.forEach(h => h()); }
 fein?.addEventListener?.('change', () => H.forEach(h => h()));
 export const useZeichnen = () => useSyncExternalStore(h => { H.add(h); return () => { H.delete(h); }; }, kannZeichnen);
+/** Handys und Android-Geräte: eigene Auswahl statt der riesigen Systemliste. */
+export const kompakt = () => /Android/.test(navigator.userAgent) || !!globalThis.matchMedia?.('(pointer: coarse) and (max-width: 700px)').matches;

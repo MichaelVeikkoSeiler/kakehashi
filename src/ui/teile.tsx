@@ -1,3 +1,5 @@
+import { createPortal } from 'react-dom';
+import { kompakt } from '../kern/geraet';
 import { effekt, stelleGarten, useGarten } from '../kern/effekte';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { sag, sagFolge, tonhoehe } from '../kern/plattform';
@@ -40,7 +42,16 @@ export function Blatt({ kopf, zu, children, name, ohneFahne }: { kopf: ReactNode
   return <dialog ref={r} aria-label={name} onCancel={e => { e.preventDefault(); zu(); }}><div className="d-kopf">{kopf}{!ohneFahne && <button type="button" className="icon" onClick={() => korrektur(`${name}: ${r.current?.querySelector('.d-body')?.textContent?.slice(0, 300) ?? ''}`)} aria-label="Korrektur melden"><Icon n="fahne" /></button>}<button type="button" className="icon" onClick={zu} aria-label="Schliessen"><Icon n="zu" /></button></div><div className="d-body">{children}</div></dialog>;
 }
 export type Auswahl = [string, string | [string, string][]][];
-export const Waehler = ({ opt, ...p }: { opt: Auswahl } & React.SelectHTMLAttributes<HTMLSelectElement>) => <select {...p}>{opt.map(([k, t]) => Array.isArray(t) ? <optgroup key={k} label={k}>{t.map(([a, b]) => <option key={a} value={a}>{b}</option>)}</optgroup> : <option key={k} value={k}>{t}</option>)}</select>;
+type Wahlfeld = { opt: Auswahl; value: string; onChange: (e: { target: { value: string } }) => void };
+/** Auswahlfeld. Android öffnet dafür eine bildschirmfüllende Liste, deshalb kommt dort und auf Handys eine eigene, kompakte Auswahl. */
+export const Waehler = (p: Wahlfeld) => kompakt() ? <Kurzwahl {...p} /> : <select value={p.value} onChange={p.onChange}>{p.opt.map(([k, t]) => Array.isArray(t) ? <optgroup key={k} label={k}>{t.map(([a, b]) => <option key={a} value={a}>{b}</option>)}</optgroup> : <option key={k} value={k}>{t}</option>)}</select>;
+function Kurzwahl({ opt, value, onChange }: Wahlfeld) {
+  const [titel, setTitel] = useState<string | null>(null), r = useRef<HTMLDialogElement>(null), k = useRef<HTMLButtonElement>(null); useEffect(() => { const d = r.current; if (titel === null || !d) return; d.showModal(); d.querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'center' }); return () => d.close(); }, [titel]);
+  const lose = opt.filter((o): o is [string, string] => !Array.isArray(o[1])), gruppen: [string, [string, string][]][] = [...(lose.length ? [['', lose] as [string, [string, string][]]] : []), ...opt.filter((o): o is [string, [string, string][]] => Array.isArray(o[1]))];
+  const zu = () => { setTitel(null); k.current?.focus(); }, name = gruppen.flatMap(g => g[1]).find(o => o[0] === value)?.[1] ?? '';
+  return <><button type="button" className="kurzwahl" ref={k} aria-haspopup="dialog" onClick={() => setTitel(k.current?.closest('label')?.firstChild?.textContent ?? 'Auswahl')}>{name}</button>
+    {titel !== null && createPortal(<dialog ref={r} className="auswahl" aria-label={titel} onCancel={e => { e.preventDefault(); e.stopPropagation(); zu(); }} onClick={e => { e.stopPropagation(); if (e.target === r.current) zu(); }}><div><div className="auswahl-kopf"><b>{titel}</b><button type="button" className="icon" onClick={zu} aria-label="Schliessen"><Icon n="zu" /></button></div>{gruppen.map(([g, l]) => <div key={g} role="group" aria-label={g || titel}>{g && <p>{g}</p>}<div>{l.map(([a, b]) => <button type="button" key={a} aria-pressed={a === value} onClick={() => { zu(); if (a !== value) onChange({ target: { value: a } }); }}>{g && b.startsWith(g + ': ') ? b.slice(g.length + 2) : b}</button>)}</div></div>)}</div></dialog>, document.body)}</>;
+}
 
 /** Schaltet den leisen Gartenklang im Hintergrund. */
 export function Gartenklang() { const an = useGarten(); return <button type="button" aria-pressed={an} onClick={() => stelleGarten(!an)}><Icon n="ton" />Gartenklang</button>; }

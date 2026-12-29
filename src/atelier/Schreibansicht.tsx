@@ -6,7 +6,7 @@ import { inVorschau, speichereDatei } from '../kern/plattform';
 import { pinselVorlagen, useStriche, type Pinselpfad } from '../kern/striche';
 import { pfad, pruefeZeichen, type Ort } from '../kern/strichpruefung';
 import type { Format, Strich } from '../kern/typen';
-import { Icon, Schalter, korrektur, melde } from '../ui/teile';
+import { Icon, Schalter, Waehler, korrektur, melde } from '../ui/teile';
 import { fingerFrage } from '../ui/finger';
 import { holeEntwurf, merkeEntwurf } from './entwurf';
 import { verbinde } from './eingabe';
@@ -14,7 +14,7 @@ import { alsPNG, FARBEN, maleAlle, Maler, VERHAELTNIS } from './pinsel';
 
 type Vorlage = 'pinsel' | 'linie' | 'keine';
 const WERKZEUG: [Strich['w'], string, number][] = [['pinsel', 'Pinsel', .085], ['fude', 'Pinselstift', .035], ['stift', 'Stift', .012], ['radierer', 'Radierer', .07]];
-const GITTER = [['kreuz', 'Kreuz'], ['stern', 'Kreuz und Diagonalen'], ['neun', 'Neun Felder'], ['leer', 'Keine']];
+const GITTER: [string, string][] = [['kreuz', 'Kreuz'], ['stern', 'Kreuz und Diagonalen'], ['neun', 'Neun Felder'], ['leer', 'Keine']];
 const RAND = .07;
 
 export default function Schreibansicht({ start, zu }: { start: string; zu: () => void }) {
@@ -81,9 +81,9 @@ export default function Schreibansicht({ start, zu }: { start: string; zu: () =>
       {w === 'pinsel' && <label>Pinsel, von nass bis trocken<input type="range" min={0} max={1} step={.05} value={tr} onChange={e => setTr(+e.target.value)} /></label>}
       <div className="reihe" role="group" aria-label="Tusche">{['Tusche', 'Helle Tusche', 'Karminrot'].map((t, i) => <button key={t} className="farbe" aria-pressed={farbe === i} onClick={() => setFarbe(i)}><i style={{ background: FARBEN[i] }} />{t}</button>)}</div>
       <label>Zeichen<input value={z} lang="ja" maxLength={2} placeholder="Ein Zeichen" onChange={e => { const n = [...e.target.value].at(-1) ?? ''; setZ(n); setUrteil(null); setLauf(0); if (n && vor === 'keine') setVor('pinsel'); }} /></label>
-      <label>Vorlage<select value={vor} onChange={e => setVor(e.target.value as Vorlage)}><option value="pinsel">Pinselschrift, wo vorhanden</option><option value="linie">Feine Linie</option><option value="keine">Keine, auswendig oder frei</option></select></label>
-      <label>Blatt<select value={format} onChange={e => { if (striche.current.length) { melde('Sichere oder leere zuerst das Blatt.'); return; } setFormat(e.target.value as Format); }}><option value="quadrat">Ein grosses Feld</option><option value="vier">Vier Felder</option><option value="hanshi">Hochformat, wie Hanshi-Papier</option></select></label>
-      <label>Hilfslinien<select value={gitter} onChange={e => setGitter(e.target.value)}>{GITTER.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></label>
+      <label>Vorlage<Waehler value={vor} onChange={e => setVor(e.target.value as Vorlage)} opt={[['pinsel', 'Pinselschrift, wo vorhanden'], ['linie', 'Feine Linie'], ['keine', 'Keine, auswendig oder frei']]} /></label>
+      <label>Blatt<Waehler value={format} onChange={e => { if (striche.current.length) { melde('Sichere oder leere zuerst das Blatt.'); return; } setFormat(e.target.value as Format); }} opt={[['quadrat', 'Ein grosses Feld'], ['vier', 'Vier Felder'], ['hanshi', 'Hochformat, wie Hanshi-Papier']]} /></label>
+      <label>Hilfslinien<Waehler value={gitter} onChange={e => setGitter(e.target.value)} opt={GITTER} /></label>
       <Schalter an={nr} setze={setNr}>Strichanfänge nummerieren</Schalter><Schalter an={ein.nurStift} setze={x => stelle({ nurStift: x })}>Nur Stift, Hand darf aufliegen</Schalter><Schalter an={ein.neigung} setze={x => stelle({ neigung: x })}>Stiftneigung nutzen</Schalter><Schalter an={ein.links} setze={x => stelle({ links: x })}>Linkshändig</Schalter>{inVorschau && <button onClick={() => korrektur(`Atelier, Zeichen ${z || 'frei'}, Werkzeug ${w}, Stärke ${g.toFixed(3)}, trocken ${tr}`)}><Icon n="fahne" />Pinsel oder Stift korrigieren</button>}</div>}
     {urteil && <div className="s-urteil" role="status"><b>Einschätzung</b><ul>{urteil.map(u => <li key={u}>{u}</li>)}</ul><p className="leise">Verglichen mit der Regelschrift. Freie Kalligrafie darf abweichen.</p></div>}
     {frage && <div className="s-urteil" role="alertdialog" aria-label="Blatt sichern?"><b>Dieses Blatt ist noch nicht gesichert.</b><div className="reihe"><button className="haupt" onClick={async () => { if (await sichern()) zu(); else setFrage(false); }}>Sichern</button><button onClick={() => { merkeEntwurf(null); zu(); }}>Verwerfen</button><button onClick={() => setFrage(false)}>Weiterschreiben</button></div></div>}
