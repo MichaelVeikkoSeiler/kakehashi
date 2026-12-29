@@ -47,11 +47,12 @@ export function lektion(karten: Karte[], stand: Stand, zeichnen: boolean): Aufga
   return [...offen.flatMap(a => a.typ === 'wort' ? [neu(a)] : [neu(a), { schluessel: s(), a, art: zeichnen ? 'nach' as const : 'schau' as const }]), ...m.map(a => wahl(a, 'lesen')), ...mische(offen).map(a => wahl(a, a.typ === 'kanji' ? 'finden' : 'hoeren')), ...mische(offen).filter(a => zeichnen || !brauchtStift(a, 'schreiben')).map(a => pruefe(a, 'schreiben', 0))];
 }
 export type QuizArt = 'gemischt' | 'lesen' | 'finden' | 'hoeren' | 'tippen' | 'schreiben' | 'karten';
-export function quiz(karten: Karte[], art: QuizArt, n: number): Aufgabe[] {
+/** hoeren = false: «Gemischt» stellt keine Hörfragen, zum Beispiel unterwegs ohne Ton. */
+export function quiz(karten: Karte[], art: QuizArt, n: number, hoeren = true): Aufgabe[] {
   if (art === 'hoeren') karten = karten.filter(a => a.typ !== 'kanji'); if (art === 'schreiben') karten = karten.filter(a => a.typ !== 'wort');
   /* Eine kleine Zeichenauswahl läuft mehrmals durch. Dasselbe Zeichen kommt nie zweimal hintereinander. */
   const kana = karten.length > 1 && karten.every(a => a.typ === 'kana'), z = mische(karten); while (kana && z.length < n) { const m = mische(karten); if (m[0] === z[z.length - 1]) m.push(m.shift()!); z.push(...m); }
-  return z.slice(0, n).map(a => { const b = { schluessel: s(), a }; const x = art === 'gemischt' ? mische<QuizArt>(a.typ === 'kanji' ? ['lesen', 'finden', 'karten'] : ['lesen', 'finden', 'hoeren', 'tippen'])[0] : art;
+  return z.slice(0, n).map(a => { const b = { schluessel: s(), a }; const x = art === 'gemischt' ? mische<QuizArt>(a.typ === 'kanji' ? ['lesen', 'finden', 'karten'] : hoeren ? ['lesen', 'finden', 'hoeren', 'tippen'] : ['lesen', 'finden', 'tippen'])[0] : art;
     return x === 'tippen' ? { ...b, f: 'lesen', art: 'tippen', frage: 'lesen' } : x === 'schreiben' ? { ...b, f: 'schreiben', art: 'aus' } : x === 'karten' ? { ...b, f: 'lesen', art: 'karte', von: 'ja' } : wahl(a, x as 'lesen', kana ? karten : []); });
 }
 export { wegKarten };

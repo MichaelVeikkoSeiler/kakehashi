@@ -95,3 +95,7 @@
 
 ## 0.7.8: Wörter erlesen
 - Unter jeder Silbe steht ihr Laut, Abweichungen sind karminrot und werden in einem Satz erklärt (は als wa, langes う, kleines っ, ー, verschmolzene Silben).
+
+## 0.7.9: Quiz ohne Hörfragen
+- Schalter «Mit Hörfragen» bei der Aufgabe «Gemischt», bleibt gespeichert.
+- Der Tageswechsel bleibt bei Mitternacht (mit Veikko besprochen).
