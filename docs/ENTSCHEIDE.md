@@ -92,3 +92,6 @@
 ## 0.7.7: Kompakte Auswahl auf dem Handy
 - Android zeigt Auswahlfelder als bildschirmfüllende Liste, das lässt sich nicht gestalten. `Waehler` öffnet dort ein eigenes Blatt von unten mit kleinen Knöpfen. Laptop und iPad behalten das Systemmenü.
 - Quiz: «Jedes einmal» stellt so viele Fragen, wie Zeichen gewählt sind. «Zuerst ansehen» zeigt alle gewählten Zeichen mit Umschrift und Ton.
+
+## 0.7.8: Wörter erlesen
+- Unter jeder Silbe steht ihr Laut, Abweichungen sind karminrot und werden in einem Satz erklärt (は als wa, langes う, kleines っ, ー, verschmolzene Silben).

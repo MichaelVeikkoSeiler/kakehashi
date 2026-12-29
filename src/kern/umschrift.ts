@@ -77,3 +77,23 @@ export function aussprache(s: string): string {
     return o.join('-');
   }).filter(Boolean).join(' ');
 }
+
+export interface Silbe { k: string; r: string; ton?: string; anders?: boolean }
+/** Zum Erlesen: jede Silbe mit ihrem Laut in diesem Wort, dazu die Regeln, die gerade vorkommen. */
+export function silben(s: string): { s: Silbe[]; regeln: string[] } {
+  const o: Silbe[] = [], R = new Set<string>(), satz = s.trim().includes(' ');
+  for (const w of s.split(' ')) {
+    const m = moren(w.replace(/[。、？！]/g, '')); let v = '';
+    m.forEach(({ k, r }, i) => {
+      const n = m[i + 1]?.r ?? '', partikel = m.length === 1 && satz;
+      if ((k === 'は' && (partikel || (i === m.length - 1 && /^こん(にち|ばん)は/.test(w)))) || (k === 'へ' && partikel) || k === 'を') {
+        const l = k === 'は' ? 'wa' : k === 'へ' ? 'e' : 'o'; o.push({ k, r: l, ton: k === 'は' ? 'わ' : k === 'へ' ? 'え' : 'を', anders: true });
+        R.add(k === 'は' ? (partikel ? 'は heisst sonst ha. Als Partikel liest man es wa.' : 'は heisst sonst ha. In diesem Gruss liest man es wa.') : k === 'へ' ? 'へ heisst sonst he. Als Partikel liest man es e.' : 'を schreibt man oft wo, gesprochen wird es o.');
+      } else if (/[っッ]/.test(k)) { o.push({ k, r: n.startsWith('ch') ? 't' : n[0] ?? '', anders: true }); R.add(`Kleines ${k} ist eine kurze Pause. Der nächste Laut wird doppelt geschrieben.`); }
+      else if (k === 'ー') { o.push({ k, r: v, anders: true }); R.add('ー zieht den Vokal davor in die Länge.'); }
+      else { const lang = i > 0 && w !== 'みずうみ' && ((k === 'う' && (v === 'o' || v === 'u')) || (k === 'お' && v === 'o')); o.push({ k, r, ton: /[んン]/.test(k) ? undefined : k, anders: lang }); if (lang) R.add(`${k} zieht hier das ${v} in die Länge: ${v} + ${r} = ${v === 'o' ? 'ō' : 'ū'}.`); if (k.length > 1) R.add(`${k[0]} und kleines ${k[1]} verschmelzen zu einer Silbe: ${r}.`); }
+      v = /[んンっッ]/.test(k) ? '' : k === 'ー' ? v : r.slice(-1);
+    });
+  }
+  return { s: o, regeln: [...R] };
+}

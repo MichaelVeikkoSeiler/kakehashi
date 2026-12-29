@@ -3,7 +3,7 @@ import { kompakt } from '../kern/geraet';
 import { effekt, stelleGarten, useGarten } from '../kern/effekte';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { sag, sagFolge, tonhoehe } from '../kern/plattform';
-import { moren } from '../kern/umschrift';
+import { silben } from '../kern/umschrift';
 import { holeStand } from '../kern/speicher';
 
 const I: Record<string, string> = {
@@ -27,11 +27,11 @@ export function Reiter({ seite, teile, jetzt }: { seite: string; teile: string[]
   const r = useRef<HTMLElement>(null); useEffect(() => { r.current?.querySelector<HTMLElement>('[aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' }); }, [jetzt]);
   return <nav className="noren" aria-label="Bereiche dieser Seite" ref={r}>{teile.map(([k, z, t], i) => <a key={k} href={'#' + seite + (i ? '-' + k : '')} aria-current={jetzt === k ? 'page' : undefined}><span lang="ja" aria-hidden="true">{z}</span>{t}</a>)}</nav>;
 }
-/** Tonhöhenverlauf über den Moren eines Wortes. */
+/** Jede Silbe mit Umschrift zum Erlesen, darüber der Tonhöhenverlauf, falls er bekannt ist. Antippen spricht die Silbe. */
 export function Melodie({ t, l }: { t: string; l: string }) {
-  const h = tonhoehe(t), m = moren(l.replace(/[ 。、]/g, '')), z = h.replace(/\|/g, ''); if (!z || z.length !== m.length || z.length < 2) return null;
-  const b = 34, y = (c: string) => c === 'H' ? 8 : 24; let i = -1; const p: string[] = []; for (const c of h) { if (c === '|') { p.push('|'); continue; } i++; p.push(`${p.length && p[p.length - 1] !== '|' ? 'L' : 'M'}${i * b + b / 2} ${y(c)}`); }
-  return <svg className="melodie" viewBox={`0 0 ${m.length * b} 52`} style={{ width: m.length * b }} role="img" aria-label={'Tonhöhe: ' + [...z].map(c => c === 'H' ? 'hoch' : 'tief').join(', ')}><path d={p.filter(x => x !== '|').join('')} />{[...z].map((c, k) => <circle key={k} cx={k * b + b / 2} cy={y(c)} r="3.6" />)}{m.map((x, k) => <text key={k} x={k * b + b / 2} y="47" lang="ja">{x.k}</text>)}</svg>;
+  const { s: m, regeln } = silben(l), h = tonhoehe(t), z = h.replace(/\|/g, ''), da = z.length === m.length && z.length > 1; if (m.length < 2) return null;
+  const b = 38, y = (c: string) => c === 'H' ? 8 : 24, o = da ? 0 : -30; let i = -1; const p: string[] = []; if (da) for (const c of h) { if (c === '|') { p.push('|'); continue; } i++; p.push(`${p.length && p[p.length - 1] !== '|' ? 'L' : 'M'}${i * b + b / 2} ${y(c)}`); }
+  return <><svg className="melodie" viewBox={`0 0 ${m.length * b} ${72 + o}`} style={{ width: m.length * b }} role="img" aria-label={'Silben: ' + m.map(x => x.r).join(', ') + (da ? '. Tonhöhe: ' + [...z].map(c => c === 'H' ? 'hoch' : 'tief').join(', ') : '')}><path d={p.filter(x => x !== '|').join('')} />{da && [...z].map((c, k) => <circle key={k} cx={k * b + b / 2} cy={y(c)} r="3.6" />)}{m.map((x, k) => <g key={k} className={x.ton ? 'hoerbar' : undefined} onClick={x.ton ? () => vorlesen(x.ton!) : undefined}><rect x={k * b} y={32 + o} width={b} height="40" /><text x={k * b + b / 2} y={48 + o} lang="ja">{x.k}</text><text x={k * b + b / 2} y={66 + o} className={x.anders ? 'laut anders' : 'laut'}>{x.r}</text></g>)}</svg>{regeln.length > 0 && <ul className="regeln">{regeln.map(r => <li key={r}>{r}</li>)}</ul>}</>;
 }
 export const Schalter = ({ an, setze, children }: { an: boolean; setze: (x: boolean) => void; children: ReactNode }) => <label className="schalter"><input type="checkbox" role="switch" checked={an} onChange={e => setze(e.target.checked)} /><span>{children}</span></label>;
 export const Balken = ({ w, t }: { w: number; t: string }) => <div className="balken" role="progressbar" aria-label={t} aria-valuenow={Math.round(w * 100)} aria-valuemax={100}><i style={{ width: w * 100 + '%' }} /></div>;
