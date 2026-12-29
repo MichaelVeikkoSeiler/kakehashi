@@ -99,3 +99,7 @@
 ## 0.7.9: Quiz ohne Hörfragen
 - Schalter «Mit Hörfragen» bei der Aufgabe «Gemischt», bleibt gespeichert.
 - Der Tageswechsel bleibt bei Mitternacht (mit Veikko besprochen).
+
+## 0.8.0: Wörter suchen
+- Suchspiel nach Veikkos Übungsheft: Die Umschrift steht oben, die Zeichen sucht man in einem Feld. Zu finden im Quiz unter «Aufgabe», nur für Hiragana und nur mit den gewählten Reihen.
+- Eigene Wortliste `src/inhalt/suche.ts` ohne kleine Zeichen, damit eine Silbe genau ein Feld ist. Ton im Paket `suche` (`python3 tools/ton.py suche`).

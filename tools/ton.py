@@ -35,7 +35,10 @@ def mach(x):
     w = np.clip(w * .85, -32768, 32767).astype(np.int16)
     m = subprocess.run(['ffmpeg', '-v', 'error', '-f', 's16le', '-ar', str(sr), '-ac', '1', '-i', '-', '-ar', '24000', '-b:a', '40k', '-write_xing', '0', '-id3v2_version', '0', '-f', 'mp3', '-'], input=w.tobytes(), capture_output=True, check=True).stdout
     return x, m, h
-P, I = {}, {}
+import sys
+NUR = sys.argv[1:]; P, I = {}, {}
+if NUR: # Nur einzelne Pakete neu bauen, zum Beispiel: python3 tools/ton.py suche
+    I = {k: v for k, v in json.load(open(Z + 'public/ton/ton.json')).items() if v[0] not in NUR}; T = [x for x in T if x['p'] in NUR and x['k'].replace(' ', '') not in I]
 E = [mach(x) for x in T]
 for e in E:
     if not e: continue

@@ -1,3 +1,5 @@
+import { SUCHWOERTER } from '../src/inhalt/suche';
+import { SPALTEN, ZEILEN, laute, suchspiel, suchwoerter } from '../src/kern/suche';
 import { silben } from '../src/kern/umschrift';
 import { ton, blattWoerter, blattManuskript, blattZeichen, heften, leereRuecken, nummeriere, Seite } from '../src/kern/druck';
 import { aussage, deutsch, geht, PERSONEN, VERBEN, type Form } from '../src/inhalt/verben';
@@ -26,7 +28,7 @@ import { lektion } from '../src/kern/aufgaben';
 import { fuege, zerlege } from '../src/kern/konto';
 import { zip } from '../src/kern/zip';
 import { moren } from '../src/kern/umschrift';
-import { alle, ART, auswahl } from '../src/kern/karten';
+import { alle, ART, auswahl, REIHEN } from '../src/kern/karten';
 import { pruefe, quiz, wahl } from '../src/kern/aufgaben';
 import { faellig, inTagen, naechster, serie, sitztFest, tag } from '../src/kern/lernsystem';
 import { leer, lies, vereine } from '../src/kern/stand';
@@ -148,3 +150,8 @@ it('Quiz mit einzelnen Reihen', () => { const v = auswahl('h:a'); for (let i = 0
   expect(quiz(auswahl('e:1'), 'lesen', 40).length).toBe(10); for (const k of auswahl('h:za+da')) { const w = quiz([k, ...auswahl('h:za+da')], 'lesen', 5); w.forEach(x => { if (x.art === 'wahl') expect(x.opt.filter(o => o.t === x.a!.de).length).toBe(1); }); } });
 it('Silben zum Erlesen', () => { const r = (l: string) => silben(l).s.map(x => x.r).join('-'); expect(r('こんにちは')).toBe('ko-n-ni-chi-wa'); expect(silben('こんにちは').regeln.join()).toContain('wa'); expect(r('おはよう')).toBe('o-ha-yo-u'); expect(r('はし')).toBe('ha-shi'); expect(r('まっちゃ')).toBe('ma-t-cha'); expect(r('きって')).toBe('ki-t-te'); expect(r('コーヒー')).toBe('ko-o-hi-i'); expect(r('わたし は うち へ')).toBe('wa-ta-shi-wa-u-chi-e'); expect(r('とうきょう')).toBe('to-u-kyo-u'); expect(r('は')).toBe('ha'); expect(silben('みずうみ').regeln).toEqual([]); });
 it('Quiz ohne Hörfragen', () => { const f = (h: boolean) => quiz(auswahl('h:*'), 'gemischt', 300, h).filter(x => x.art === 'wahl' && x.frage === 'hoeren').length; expect(f(false)).toBe(0); expect(f(true)).toBeGreaterThan(0); });
+it('Suchspiel: jedes Wort steht genau einmal im Feld', () => {
+  expect(new Set(SUCHWOERTER.map(w => w.l)).size).toBe(SUCHWOERTER.length); expect(SUCHWOERTER.every(w => w.l.length > 1 && w.l.length <= SPALTEN && w.de && /^[ぁ-ん]+$/.test(w.l) && !/[ゃゅょっ]/.test(w.l))).toBe(true); expect(suchwoerter(Object.keys(REIHEN)).length).toBe(SUCHWOERTER.length);
+  for (const r of [['a'], ['a', 'ka'], ['ka', 'sa'], ['a', 'ka', 'sa', 'ta'], Object.keys(REIHEN)]) for (let i = 0; i < 40; i++) { const f = suchspiel(r, r.flatMap(x => auswahl('h:' + x)).map(k => k.ja), 10); expect(f.length).toBeGreaterThan(0);
+    for (const x of f) { expect(x.zeichen.length).toBe(SPALTEN * ZEILEN); const z = Array.from({ length: ZEILEN }, (_, k) => x.zeichen.slice(k * SPALTEN, (k + 1) * SPALTEN).join('')); for (const v of x.ziele) { expect(v.felder.map(n => x.zeichen[n]).join('')).toBe(v.wort.l); expect(z.reduce((n, t) => n + t.split(v.wort.l).length - 1, 0)).toBe(1); } } const alle = f.flatMap(x => x.ziele.map(v => v.wort.l)); expect(new Set(alle).size).toBe(alle.length); }
+  expect(laute('おおきい').join('')).toBe('ookii'); });
