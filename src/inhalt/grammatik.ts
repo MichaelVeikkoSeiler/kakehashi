@@ -1,11 +1,13 @@
 import type { Frage } from './kultur';
 import { zeilen } from './zeilen';
-/** Kapitel des Grammatikkurses. b = Beispiele: Kana|Kanji|Deutsch */
-export interface Kapitel { id: string; t: string; j: string; p: string[]; b: string[][]; q: Frage[] }
-const k = (id: string, t: string, j: string, p: string[], b: string, q: Frage[]): Kapitel => ({ id, t, j, p, b: b.trim() ? zeilen(b) : [], q });
+/** Ein Stück Satz: Text, Lesung, Schrift, Umschrift, Aufgabe im Satz */
+export type Stueck = [string, string, 'Kanji' | 'Hiragana' | 'Katakana', string, string];
+/** Kapitel des Grammatikkurses. b = Beispiele: Kana|Kanji|Deutsch. mix = erstes Beispiel nach Schriften zerlegt */
+export interface Kapitel { id: string; t: string; j: string; p: string[]; b: string[][]; q: Frage[]; mix?: Stueck[] }
+const k = (id: string, t: string, j: string, p: string[], b: string, q: Frage[], mix?: Stueck[]): Kapitel => ({ id, t, j, p, b: b.trim() ? zeilen(b) : [], q, mix });
 export const GRAMMATIK: Kapitel[] = [
-k('schrift', 'Drei Schriften in einem Satz', '字', ['Japanisch mischt drei Schriften. Kanji tragen die Bedeutung, Hiragana die Endungen und Partikel, Katakana schreibt Fremdwörter und viele Klangwörter.', 'Zwischen den Wörtern steht keine Lücke. Der Wechsel zwischen Kanji und Hiragana zeigt dir, wo etwas Neues beginnt.', 'Kleine Kana über einem Kanji heissen Furigana. Sie geben die Lesung an, etwa in Kinderbüchern und Lehrmitteln.'], `
-わたし は コーヒー を のみます 。|私 は コーヒー を 飲みます 。|Ich trinke Kaffee.`, [['Womit schreibt man Fremdwörter?', 'Katakana', 'Hiragana', 'Kanji'], ['Was sind Furigana?', 'Kleine Lesehilfen über Kanji', 'Eine vierte Schrift', 'Satzzeichen']]),
+k('schrift', 'Drei Schriften in einem Satz', '字', ['Japanisch mischt drei Schriften. Kanji tragen die Bedeutung, Hiragana die Endungen und Partikel, Katakana schreibt Fremdwörter und viele Klangwörter.', 'Zwischen den Wörtern steht keine Lücke. Kommt nach Hiragana wieder ein Kanji, beginnt meist ein neues Wort. Im Beispiel siehst du es bei を飲: Nach を fängt «trinken» an.', 'Die kleinen Kana über den Kanji heissen Furigana. Sie zeigen, wie man das Kanji liest, etwa in Kinderbüchern und Lehrmitteln.'], `
+わたし は コーヒー を のみます 。|私 は コーヒー を 飲みます 。|Ich trinke Kaffee.`, [['Womit schreibt man Fremdwörter?', 'Katakana', 'Hiragana', 'Kanji'], ['Was sind Furigana?', 'Kleine Lesehilfen über Kanji', 'Eine vierte Schrift', 'Satzzeichen'], ['In welcher Schrift steht die Endung みます?', 'Hiragana', 'Katakana', 'Kanji']], [['私', 'わたし', 'Kanji', 'watashi', 'ich'], ['は', '', 'Hiragana', 'wa', 'Partikel, zeigt das Thema'], ['コーヒー', '', 'Katakana', 'kōhī', 'Kaffee, ein Fremdwort'], ['を', '', 'Hiragana', 'o', 'Partikel, zeigt das Objekt'], ['飲', 'の', 'Kanji', 'no', 'Wortkern «trinken»'], ['みます', '', 'Hiragana', 'mimasu', 'Endung, höflich']]),
 k('laute', 'Aussprache', '音', ['Fünf Vokale: a, i, u, e, o. Sie klingen immer gleich, kurz und klar. Das u ist flach, die Lippen bleiben locker.', 'Das r liegt zwischen r und l: Die Zungenspitze tippt kurz an den Gaumen. In です und ます ist das u am Ende fast stumm.', 'Das を liest man heute wie o. は als Partikel liest man wa, へ als Partikel e.'], `
 すき です 。|好き です 。|Ich mag es. (fast: s’ki dess)
 ラーメン を たべます 。|ラーメン を 食べます 。|Ich esse Ramen.`, [['Wie klingt です am Satzende?', 'Fast wie «dess»', 'Wie «desuu»', 'Wie «deschu»'], ['Wie liest man は als Partikel?', 'wa', 'ha', 'ba']]),

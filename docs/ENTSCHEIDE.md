@@ -103,3 +103,6 @@
 ## 0.8.0: Wörter suchen
 - Suchspiel nach Veikkos Übungsheft: Die Umschrift steht oben, die Zeichen sucht man in einem Feld. Zu finden im Quiz unter «Aufgabe», nur für Hiragana und nur mit den gewählten Reihen.
 - Eigene Wortliste `src/inhalt/suche.ts` ohne kleine Zeichen, damit eine Silbe genau ein Feld ist. Ton im Paket `suche` (`python3 tools/ton.py suche`).
+
+## 0.8.1: Drei Schriften sichtbar
+- Das erste Grammatikkapitel färbt die Schriften im Beispielsatz, zeigt echte Furigana und listet auf, was in welcher Schrift steht. Farbe ist nie der einzige Hinweis.
