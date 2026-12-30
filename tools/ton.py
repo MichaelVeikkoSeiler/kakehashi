@@ -24,15 +24,20 @@ def hoehe(text):
         alt = s; hoch = (m == 1) if acc == 1 else (m > 1 and (acc == 0 or m <= acc)); o.append('H' if hoch else 'T')
     return ''.join(o)
 abw = []
+# Lerntempo: etwa fünf bis sechs Silben pro Sekunde statt acht. 1 wäre Alltagstempo.
+TEMPO = {'kana': .55}
+def kuerze(w, sr):
+    """Lange Stille am Anfang und Ende weg, damit der Ton sofort nach dem Tippen kommt."""
+    l = np.flatnonzero(np.abs(w) > 250); a, b = (max(0, l[0] - int(.09 * sr)), min(len(w), l[-1] + int(.22 * sr))) if len(l) else (0, len(w)); return w[a:b]
 def mach(x):
     k, l, art = x['k'], x['l'], x['p']; text = kata(k) if art == 'kana' else k.replace(' ', '')
     try:
         if art != 'kana':
             g = norm(pyopenjtalk.g2p(text, kana=True)); s = norm(' '.join({'は': 'ワ', 'へ': 'エ'}.get(q, q) if ' ' in l else q for q in l.split(' ')).replace('こんにちは', 'コンニチワ').replace('こんばんは', 'コンバンワ'))
             if g != s: abw.append((k, g, s)); text = l.replace(' ', '') if ' ' not in l else ''.join({'は': 'ワ', 'へ': 'エ'}.get(q, q) for q in l.split(' '))
-        w, sr = pyopenjtalk.tts(text, speed=.92 if art != 'kana' else .85); h = hoehe(text)
+        w, sr = pyopenjtalk.tts(text, speed=TEMPO.get(art, .6)); h = hoehe(text)
     except Exception as e: return None
-    w = np.clip(w * .85, -32768, 32767).astype(np.int16)
+    w = kuerze(w, sr); w = np.clip(w * .85, -32768, 32767).astype(np.int16)
     m = subprocess.run(['ffmpeg', '-v', 'error', '-f', 's16le', '-ar', str(sr), '-ac', '1', '-i', '-', '-ar', '24000', '-b:a', '40k', '-write_xing', '0', '-id3v2_version', '0', '-f', 'mp3', '-'], input=w.tobytes(), capture_output=True, check=True).stdout
     return x, m, h
 import sys

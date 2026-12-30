@@ -33,7 +33,7 @@ export function spieleBlob(b: Blob, tempo = 1): Promise<void> { return new Promi
 export async function sag(text: string, tempo: number, stimme: Stimme = 'referenz'): Promise<boolean> {
   const t = text.replace(/ /g, ''); ruhe(); const n = lauf; await ladeTonliste(); if (n !== lauf) return true; const s = liste[t];
   if (stimme === 'claude' && ctts) try { await ctts.speak(t, { language: 'ja', rate: Math.min(1.2, Math.max(.7, tempo + .1)) }); return true; } catch (e: any) { if (n !== lauf || ['viewer_stopped', 'stopped', 'replaced'].includes(e?.code)) return true; /* sonst Referenzspur */ }
-  if (s && (stimme !== 'geraet' || (!stimmen.length && !ctts))) try { const p = await paket(s[0]); if (n !== lauf) return true; await spieleBlob(new Blob([p.slice(s[1], s[1] + s[2])], { type: 'audio/mpeg' }), Math.min(1.25, tempo / .85)); return true; } catch { /* unten Gerätestimme */ }
+  if (s && (stimme !== 'geraet' || (!stimmen.length && !ctts))) try { const p = await paket(s[0]); if (n !== lauf) return true; await spieleBlob(new Blob([p.slice(s[1], s[1] + s[2])], { type: 'audio/mpeg' }), Math.min(1.4, tempo / .85)); return true; } catch { /* unten Gerätestimme */ }
   if (synth && (stimmen.length || !ctts)) { const u = new SpeechSynthesisUtterance(t); u.lang = 'ja-JP'; u.rate = tempo; if (stimmen[0]) u.voice = stimmen[0]; synth.speak(u); return true; }
   if (ctts) { ctts.speak(t, { language: 'ja', rate: Math.max(.7, tempo) }).catch(() => {}); return true; }
   return false;
@@ -41,7 +41,7 @@ export async function sag(text: string, tempo: number, stimme: Stimme = 'referen
 /** Setzt einen Satz aus mehreren Referenzspuren zusammen. Andere Stimmen lesen ihn am Stück. */
 export async function sagFolge(teile: string[], tempo: number, stimme: Stimme = 'referenz'): Promise<boolean> {
   const g = teile.map(t => t.replace(/ /g, '')); if (g.length < 2 || stimme !== 'referenz') return sag(g.join(''), tempo, stimme); await ladeTonliste(); const s = g.map(t => liste[t]); if (s.some(x => !x)) return sag(g.join(''), tempo, stimme);
-  ruhe(); const n = lauf; try { const p = await Promise.all(s.map(x => paket(x[0]))); if (n !== lauf) return true; await spieleBlob(new Blob(s.map((x, i) => p[i].slice(x[1], x[1] + x[2])), { type: 'audio/mpeg' }), Math.min(1.25, tempo / .85)); return true; } catch { return sag(g.join(''), tempo, stimme); }
+  ruhe(); const n = lauf; try { const p = await Promise.all(s.map(x => paket(x[0]))); if (n !== lauf) return true; await spieleBlob(new Blob(s.map((x, i) => p[i].slice(x[1], x[1] + x[2])), { type: 'audio/mpeg' }), Math.min(1.4, tempo / .85)); return true; } catch { return sag(g.join(''), tempo, stimme); }
 }
 /** Nimmt die eigene Stimme auf. Die Aufnahme bleibt im Arbeitsspeicher und wird nirgends gesichert. */
 export const kannAufnehmen = typeof MediaRecorder !== 'undefined' && !!globalThis.navigator?.mediaDevices;

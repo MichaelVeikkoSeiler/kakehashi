@@ -106,3 +106,6 @@
 
 ## 0.8.1: Drei Schriften sichtbar
 - Das erste Grammatikkapitel färbt die Schriften im Beispielsatz, zeigt echte Furigana und listet auf, was in welcher Schrift steht. Farbe ist nie der einzige Hinweis.
+
+## 0.8.3: Lerntempo
+- Alle Tonspuren neu im Lerntempo (vorher rund 8, jetzt rund 5 bis 6 Silben pro Sekunde), Stille am Anfang gekürzt. Der Regler «Sprechtempo» reicht bis zum Alltagstempo.
