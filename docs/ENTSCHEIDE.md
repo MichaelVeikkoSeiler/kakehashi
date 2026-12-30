@@ -109,3 +109,6 @@
 
 ## 0.8.3: Lerntempo
 - Alle Tonspuren neu im Lerntempo (vorher rund 8, jetzt rund 5 bis 6 Silben pro Sekunde), Stille am Anfang gekürzt. Der Regler «Sprechtempo» reicht bis zum Alltagstempo.
+
+## 0.9.0: Auftaktbild
+- Veikkos eigenes Bild (Brücke, Fuji, Kirschblüte) steht oben auf der Startseite. Der wachsende Garten ist zu «Fortschritt» umgezogen, die Meilensteine bleiben.

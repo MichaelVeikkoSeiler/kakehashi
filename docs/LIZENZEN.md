@@ -13,3 +13,6 @@
 Die Namensnennung steht in der App unter «Japan», ganz unten.
 
 | `linien.json` | Bahnhöfe und Streckenverlauf aus github.com/Seo-4d696b75/station_database, vereinfacht und eingepasst | CC BY-SA 4.0 |
+
+## Auftaktbild
+`public/bild/auftakt*.webp`: von Veikko geliefert (Datei «Designer_41.png», 30.12.2026).
