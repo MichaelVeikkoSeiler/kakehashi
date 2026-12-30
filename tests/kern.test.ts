@@ -1,3 +1,5 @@
+import { KANA } from '../src/kern/umschrift';
+import { LESETEXTE } from '../src/inhalt/lesen';
 import { SUCHWOERTER } from '../src/inhalt/suche';
 import { SPALTEN, ZEILEN, laute, suchspiel, suchwoerter } from '../src/kern/suche';
 import { silben } from '../src/kern/umschrift';
@@ -156,3 +158,6 @@ it('Suchspiel: jedes Wort steht genau einmal im Feld', () => {
     for (const x of f) { expect(x.zeichen.length).toBe(SPALTEN * ZEILEN); const z = Array.from({ length: ZEILEN }, (_, k) => x.zeichen.slice(k * SPALTEN, (k + 1) * SPALTEN).join('')); for (const v of x.ziele) { expect(v.felder.map(n => x.zeichen[n]).join('')).toBe(v.wort.l); expect(z.reduce((n, t) => n + t.split(v.wort.l).length - 1, 0)).toBe(1); } } const alle = f.flatMap(x => x.ziele.map(v => v.wort.l)); expect(new Set(alle).size).toBe(alle.length); }
   expect(laute('おおきい').join('')).toBe('ookii'); });
 it('Zerlegter Beispielsatz passt zum Satz', () => { for (const g of GRAMMATIK) if (g.mix) { expect(g.mix.map(x => x[0]).join('') + '。').toBe(g.b[0][1].replace(/ /g, '')); expect(g.mix.map(x => x[1] || x[0]).join('') + '。').toBe(g.b[0][0].replace(/ /g, '')); const m = { Kanji: /^[一-龯]+$/, Hiragana: /^[ぁ-ん]+$/, Katakana: /^[ァ-ヶー]+$/ }; g.mix.forEach(x => expect(x[0]).toMatch(m[x[2]])); } });
+it('Lesetexte benutzen nur Zeichen bis zu ihrer Reihe', () => {
+  const ordnung = Object.keys(REIHEN), reihe = Object.fromEntries(KANA.filter(k => k.art === 'h').map(k => [k.z, k.r])); expect(new Set(LESETEXTE.map(t => t.id)).size).toBe(LESETEXTE.length); let vorher = 0;
+  for (const t of LESETEXTE) { const bis = ordnung.indexOf(t.r); expect(bis).toBeGreaterThanOrEqual(vorher); vorher = bis; for (const z of t.s) { expect(z.l.length, z.de).toBe(z.k.length); expect(z.w.every(Boolean), z.l.join(' ')).toBe(true); for (const c of z.l.join('')) { expect(ordnung.indexOf(reihe[c]), c + ' in ' + z.l.join(' ')).toBeGreaterThanOrEqual(0); expect(ordnung.indexOf(reihe[c]), c + ' in ' + z.l.join(' ')).toBeLessThanOrEqual(bis); } } } });

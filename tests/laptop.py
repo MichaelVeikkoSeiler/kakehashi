@@ -18,7 +18,7 @@ async def main():
     await auf(g, 'atelier'); gut('Schreiben' not in await g.inner_text('main') or await g.locator('text=Leeres Blatt').count() == 0, 'Laptop: Atelier beginnt mit Werken'); await g.screenshot(path=O + 'l-atelier.png')
     await auf(g, 'atelier-scan'); gut(await g.locator('text=Fotografieren geht am einfachsten').count() == 1, 'Laptop: Scan mit Bildauswahl')
     await auf(g, 'schrift'); await g.click('.kana button:nth-child(3)'); gut(await g.locator('dialog button:has-text("Nachzeichnen")').count() == 0 and await g.locator('dialog button:has-text("Nochmals vormachen")').count() == 1, 'Laptop: Zeichen wird nur gezeigt'); await g.screenshot(path=O + 'l-zeichen.png')
-    await auf(g, 'start'); await g.reload(); await g.click('.start button:has-text("Lektion")'); schau = feld = 0
+    await auf(g, 'start'); await g.reload(); await g.click('.taten button:has-text("Neue Lektion")'); schau = feld = 0
     for _ in range(80):
       if not await g.query_selector('dialog'): break
       schau += await g.locator('text=Zum Üben vorgemerkt').count(); feld += await g.locator('text=Schreibe auswendig').count()

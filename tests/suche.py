@@ -9,7 +9,7 @@ async def main():
     b = await p.chromium.launch()
     for n, breite in (('h', 360), ('l', 1280)):
       c = await b.new_context(viewport={'width': breite, 'height': 740}, has_touch=n == 'h', is_mobile=n == 'h', device_scale_factor=2 if n == 'h' else 1); c.set_default_timeout(6000); g = await c.new_page(); g.on('pageerror', lambda e: gut(False, str(e)))
-      await g.goto('http://localhost:4187/'); await g.click('button:text-is("Quiz")')
+      await g.goto('http://localhost:4187/'); await g.click('[data-t=quiz]')
       if n == 'h': await g.click('.kurzwahl >> nth=1'); await g.click('.auswahl button:text-is("Wörter suchen")')
       else: await g.locator('dialog select').nth(1).select_option('suche')
       await g.click('text=Keine'); await g.click('[aria-label="Reihe Y"]'); gut(await g.locator('dialog .haupt').is_disabled(), 'Zu wenige Wörter sperren den Start'); await g.click('[aria-label="Reihe Y"]')

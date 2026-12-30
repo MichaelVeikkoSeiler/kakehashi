@@ -112,3 +112,8 @@
 
 ## 0.9.0: Auftaktbild
 - Veikkos eigenes Bild (Brücke, Fuji, Kirschblüte) steht oben auf der Startseite. Der wachsende Garten ist zu «Fortschritt» umgezogen, die Meilensteine bleiben.
+
+## 0.10.0: Lesetexte und freundlichere Gestaltung
+- Neuer Bereich «Sprache → Lesen»: 20 kurze Texte, nach Kana-Reihen gestaffelt. Ein Test stellt sicher, dass kein Text ein Zeichen aus einer späteren Reihe enthält. Bewusst selbst geschrieben und einfach gehalten.
+- Handy: niedrigere Reiter, kleinere Knöpfe und Titel. Startseite mit farbigen Kacheln, Schriftweg zweispaltig, Garten in Farbe.
+- Farben aus dem Auftaktbild (Wasser, Pfirsich, Blüte, Wiese) nur als Akzente. Karminrot bleibt die Farbe für «hier weiter».
