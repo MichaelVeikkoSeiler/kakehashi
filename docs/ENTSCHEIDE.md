@@ -117,3 +117,7 @@
 - Neuer Bereich «Sprache → Lesen»: 20 kurze Texte, nach Kana-Reihen gestaffelt. Ein Test stellt sicher, dass kein Text ein Zeichen aus einer späteren Reihe enthält. Bewusst selbst geschrieben und einfach gehalten.
 - Handy: niedrigere Reiter, kleinere Knöpfe und Titel. Startseite mit farbigen Kacheln, Schriftweg zweispaltig, Garten in Farbe.
 - Farben aus dem Auftaktbild (Wasser, Pfirsich, Blüte, Wiese) nur als Akzente. Karminrot bleibt die Farbe für «hier weiter».
+
+## 0.11.0: App teilen
+- «App teilen» auf der Startseite und in den Einstellungen: QR-Code, Teilen-Menü, Link. Es geht nur die Adresse mit. Wer keinen Code eingibt, hat seinen Lernstand nur auf dem eigenen Gerät.
+- Der Code gehört Veikko allein. Eigene Codes für weitere Personen gibt es noch nicht.
